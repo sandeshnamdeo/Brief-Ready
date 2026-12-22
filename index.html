@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BriefReady – Clarify Early. Never Assume.</title>
+<meta name="claude:search" content="BriefReady is an AI tool for freelancers. Paste a vague client message and it sorts requirements into confirmed, unclear and missing, extracts project details and generates editable clarification questions. Light blue SaaS dashboard.">
+<meta name="color-scheme" content="light">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--bg:#F4F8FF;--card:#fff;--p:#5B8DEF;--lb:#DCEBFF;--sb:#EAF3FF;--tx:#172B4D;--tx2:#718096;--bd:#E2EAF5;--g:#2F9E6B;--gb:#E6F7EE;--o:#D9822B;--ob:#FFF1E0;--r:#D9534F;--rb:#FDECEC}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.55}
+button{font:inherit;cursor:pointer;border:0;transition:.2s}i{width:18px;height:18px;vertical-align:-3px}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:16px 6%;background:#fffc;backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+.logo{font-weight:800;font-size:20px;display:flex;gap:8px;align-items:center;cursor:pointer}.logo span{background:linear-gradient(135deg,var(--p),#8fb5ff);color:#fff;border-radius:10px;padding:6px;display:flex}
+.nav a{margin:0 14px;color:var(--tx2);text-decoration:none;font-weight:500;cursor:pointer}.nav a:hover{color:var(--p)}
+.btn{background:var(--p);color:#fff;padding:12px 22px;border-radius:12px;font-weight:600;box-shadow:0 6px 16px #5b8def40}.btn:hover{transform:translateY(-2px)}
+.btn.s{background:#fff;color:var(--p);border:1px solid var(--bd);box-shadow:none}.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.hero{text-align:center;padding:90px 6% 70px;background:linear-gradient(180deg,var(--lb),var(--bg))}
+.hero h1{font-size:clamp(30px,5vw,54px);max-width:820px;margin:0 auto 18px;line-height:1.15;font-weight:800}.hero p{color:var(--tx2);max-width:600px;margin:0 auto 30px;font-size:18px}
+.tag{display:inline-block;background:#fff;color:var(--p);border:1px solid var(--bd);padding:6px 14px;border-radius:99px;font-weight:600;font-size:13px;margin-bottom:20px}
+section{padding:60px 6%}h2{text-align:center;font-size:30px;margin-bottom:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;max-width:1100px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:22px;box-shadow:0 4px 18px #5b8def14;transition:.2s}.card:hover{transform:translateY(-3px)}
+.ic{width:44px;height:44px;border-radius:12px;background:var(--sb);color:var(--p);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.card h3{font-size:17px;margin-bottom:6px}.card p{color:var(--tx2);font-size:14px}
+footer{background:#fff;border-top:1px solid var(--bd);padding:30px 6%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--tx2)}footer a{margin-right:18px;color:var(--tx2);text-decoration:none}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 66px)}
+.side{background:#fff;border-right:1px solid var(--bd);padding:20px 14px}.side button{display:flex;gap:10px;align-items:center;width:100%;padding:11px 14px;border-radius:12px;background:none;color:var(--tx2);font-weight:500;margin-bottom:6px;text-align:left}
+.side button.on,.side button:hover{background:var(--sb);color:var(--p)}.main{padding:28px 4%;max-width:1150px;width:100%}.main h1{font-size:26px;margin-bottom:4px}.sub{color:var(--tx2);margin-bottom:22px}
+.stat b{font-size:30px;display:block}.stat span{color:var(--tx2);font-size:14px}
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;font:inherit;color:var(--tx);background:#fff;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--p);box-shadow:0 0 0 3px var(--lb)}
+textarea{min-height:170px;resize:vertical}.row{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:12px 0}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;margin:22px 0}
+.col h3{display:flex;align-items:center;gap:8px;margin-bottom:12px}.col.g{border-top:4px solid var(--g)}.col.o{border-top:4px solid var(--o)}.col.r{border-top:4px solid var(--r)}
+.it{padding:10px 12px;border-radius:10px;margin-bottom:8px;font-size:14px}.g .it{background:var(--gb)}.o .it{background:var(--ob)}.r .it{background:var(--rb)}.it small{display:block;color:var(--tx2);margin-top:3px;font-style:italic}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:top}td:first-child{color:var(--tx2);width:34%;font-weight:500}.ns{color:var(--tx2);font-style:italic}
+.q{display:flex;gap:8px;align-items:center;margin-bottom:8px}.q input{flex:1}.q button{background:var(--sb);color:var(--p);border-radius:9px;padding:8px}.q button.d{color:var(--r);background:var(--rb)}
+.cat{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--p);margin:14px 0 6px;letter-spacing:.5px}
+.h{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer}.h:hover{color:var(--p)}
+.pill{font-size:12px;padding:3px 10px;border-radius:99px;font-weight:600}.pill.o{background:var(--ob);color:var(--o)}.pill.g{background:var(--gb);color:var(--g)}
+.err{background:var(--rb);color:var(--r);padding:12px;border-radius:12px;margin-top:12px}.hide{display:none}
+@media(max-width:760px){.app{grid-template-columns:1fr}.side{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--bd)}.side button{width:auto;white-space:nowrap}.row{grid-template-columns:1fr}.nav a{display:none}}
+.tpl{display:flex;gap:8px;flex-wrap:wrap}.chips span{display:inline-block;background:var(--sb);color:var(--p);border-radius:99px;padding:3px 10px;font-size:12px;margin:0 6px 6px 0}
+.score{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.ring{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;position:relative}.ring::before{content:"";position:absolute;inset:10px;background:#fff;border-radius:50%}.ring b{position:relative}
+.bar{height:8px;background:var(--sb);border-radius:9px;overflow:hidden;margin-top:8px}.bar div{height:100%;background:var(--g);transition:.3s}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}.box{background:var(--bg);border-radius:12px;padding:14px;font-size:14px;white-space:pre-wrap}
+mark.g{background:var(--gb);color:var(--g);border-radius:4px;padding:0 3px}.chg{padding:8px 10px;border-radius:9px;margin-bottom:6px;font-size:14px}.chg.g{background:var(--gb)}.chg.o{background:var(--ob)}.chg.r{background:var(--rb)}
+.pr{font-weight:700}.pr.High{color:var(--r)}.pr.Medium{color:var(--o)}.pr.Low{color:var(--g)}
+.q select{width:auto;padding:8px;font-size:13px}.q select.Confirmed{background:var(--gb)}.q select.Rejected{background:var(--rb)}.q select.Pending{background:var(--ob)}
+@media(max-width:760px){.q{flex-wrap:wrap}}
+.top{padding:16px 6%;background:#fffc;backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}.wrap{max-width:1000px;margin:auto;padding:0 5% 40px}
+.hero2{text-align:center;padding:56px 0 34px}.hero2 h1{font-size:clamp(28px,5vw,46px);line-height:1.15;font-weight:800;margin-bottom:12px}.hero2 p{color:var(--tx2);font-size:18px}
+h2.l{font-size:22px;margin:30px 0 14px;text-align:left}.acts{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.ov{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card.n{text-align:center}.card.n b{font-size:44px;display:block;line-height:1.1}.card.n span{color:var(--tx2);font-weight:600}
+.n.g b{color:var(--g)}.n.o b{color:var(--o)}.n.r b{color:var(--r)}.n.g{border-top:4px solid var(--g)}.n.o{border-top:4px solid var(--o)}.n.r{border-top:4px solid var(--r)}
+.tags span{font-size:14px;padding:7px 16px;font-weight:600;margin:0 8px 8px 0}.sug{background:linear-gradient(135deg,var(--lb),#fff);margin-top:16px}.sug .cat{color:var(--p)}.warn{background:var(--ob);border:1px solid #f3c48f;margin-top:12px}.warn p{font-size:14px;margin-top:4px}.warn b:first-child{color:var(--o)}td input{padding:8px 10px}
+
+:root{--navy:#14305E;--navy2:#1D4079}
+h1,h2,h3{color:var(--navy)}
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.content{min-width:0}
+.sb{background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.sb .logo{color:#fff;margin-bottom:26px;padding:0 8px}.sb .logo span{background:rgba(255,255,255,.16)}
+.sb nav a{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:12px;color:#c9d8f2;font-weight:500;margin-bottom:6px;cursor:pointer;transition:.2s}.sb nav a:hover,.sb nav a.on{background:rgba(255,255,255,.14);color:#fff}
+.sb nav a i{color:inherit}.sbf{margin-top:auto;font-size:13px;color:#b9cdf0;background:rgba(255,255,255,.08);border-radius:14px;padding:14px;line-height:1.4}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 5%}.wrap{max-width:1100px}
+.btn{background:linear-gradient(135deg,var(--navy2),var(--navy));box-shadow:0 6px 16px rgba(20,48,94,.25)}.btn.s{background:#fff;color:var(--navy);border:1px solid var(--bd);box-shadow:none}
+.card{border-radius:18px;box-shadow:0 1px 3px rgba(20,48,94,.05),0 10px 28px rgba(20,48,94,.07)}
+.hero2{background:linear-gradient(180deg,var(--lb),rgba(220,235,255,0));border-radius:22px;margin-top:6px}.hero2 h1{color:var(--navy)}
+.bdg{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;font-style:normal}
+.bdg::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.bdg.g{background:var(--gb);color:var(--g)}.bdg.o{background:var(--ob);color:var(--o)}.bdg.r{background:var(--rb);color:var(--r)}.bdg.b{background:var(--lb);color:var(--navy2)}
+.card.n .bdg{margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}.st{display:flex;flex-direction:column;gap:2px}.st b{font-size:30px;color:var(--navy)}.st span{color:var(--tx2);font-size:14px}
+.st i{color:var(--p);background:var(--sb);border-radius:10px;padding:8px;width:38px;height:38px;margin-bottom:8px}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.sb{position:static;height:auto;flex-direction:row;overflow:auto;padding:10px}.sb nav{display:flex;gap:6px}.sb nav a{white-space:nowrap;margin:0}.sb .logo,.sbf{display:none}.ov{grid-template-columns:1fr}}
+</style></head><body>
+<div class="shell"><aside class="sb"><div class="logo"><span><i data-lucide="file-check-2" style="color:#fff"></i></span>BriefReady</div>
+<nav><a class="on" onclick="nav('dash',this)"><i data-lucide="layout-dashboard"></i>Dashboard</a><a onclick="nav('an',this)"><i data-lucide="scan-search"></i>Analyzer</a><a onclick="nav('res',this)"><i data-lucide="gauge"></i>Brief Overview</a><a onclick="nav('detail',this)"><i data-lucide="file-text"></i>Detailed Brief</a><a onclick="nav('recent',this)"><i data-lucide="history"></i>History</a></nav>
+<div class="sbf"><b>Clarify Early.</b><br>Never Assume.</div></aside>
+<div class="content"><header class="top"><div><b style="color:var(--navy)">Welcome back 👋</b><div class="sub" style="margin:0;font-size:13px">Your project clarification workspace</div></div><span class="bdg b" id="stat">Ready to analyze</span></header>
+<main class="wrap">
+<section class="hero2"><h1>Turn messy requests into clear briefs.</h1><p>Your AI-powered project clarification assistant.</p></section>
+<section id="dash"><h2 class="l" style="margin-top:6px">Analysis Dashboard</h2><div class="stats">
+<div class="card st"><i data-lucide="folder-check"></i><b id="s1">0</b><span>Total analyzed</span></div>
+<div class="card st"><i data-lucide="alert-circle"></i><b id="s2">0</b><span>Need clarification</span></div>
+<div class="card st"><i data-lucide="badge-check"></i><b id="s3">0</b><span>Completed briefs</span></div>
+<div class="card st"><i data-lucide="pie-chart"></i><b id="s4">-</b><span>Avg. completeness</span></div></div>
+<h3 style="margin:22px 0 10px">Recent analyses</h3><div class="card" id="recent"></div></section>
+<section id="an" class="card" style="margin-top:28px"><h2 class="l" style="margin-top:0">Paste your client request</h2>
+<div class="row"><input id="title" placeholder="Project title (optional)"><select id="cat" onchange="tpl()"><option>Website Development</option><option>Mobile Application</option><option>Graphic Design</option><option>Digital Marketing</option><option>Other</option></select></div><div class="chips" id="tplf"></div>
+<textarea id="msg" placeholder="Build a modern website quickly..."></textarea>
+<div class="acts"><button class="btn" id="go" onclick="analyze()">Analyze Request ↗️</button><button class="btn s" onclick="sample()">Use sample message</button></div><div id="err"></div></section>
+<div id="res" class="hide">
+<h2 class="l">Your Brief Overview</h2>
+<div class="ov"><div class="card n g"><b id="n1">00</b><em class="bdg g">Confirmed</em></div><div class="card n o"><b id="n2">00</b><em class="bdg o">Unclear</em></div><div class="card n r"><b id="n3">00</b><em class="bdg r">Missing</em></div></div><div id="alerts"></div>
+<h2 class="l">AI Analysis</h2><div class="card"><div class="chips tags" id="tags"></div></div>
+<div class="card sug"><div class="cat" style="margin:0 0 6px">AI Suggestion</div><p id="sug"></p></div>
+<h2 class="l" id="detail">Detailed Brief</h2>
+<div class="card" id="score" style="margin-bottom:22px"></div>
+<div class="three" style="margin-top:0"><div class="card col g"><h3 style="color:var(--g)"><i data-lucide="check-circle-2"></i>Confirmed</h3><div id="c1"></div></div>
+<div class="card col o"><h3 style="color:var(--o)"><i data-lucide="alert-triangle"></i>Unclear</h3><div id="c2"></div></div>
+<div class="card col r"><h3 style="color:var(--r)"><i data-lucide="circle-x"></i>Missing</h3><div id="c3"></div></div></div>
+<div class="card" style="margin-bottom:22px"><h3 style="margin-bottom:4px">Editable Brief</h3><p class="sub" style="font-size:13px;margin-bottom:10px">Click any value to edit it. The score, Before vs After and downloads update automatically.</p><table id="ext"></table></div>
+<div class="card" style="margin-bottom:22px"><h3 style="margin-bottom:10px">Before vs After</h3><div id="ba"></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3>Clarification Questions</h3><div><button class="btn sm s" onclick="addQ()"><i data-lucide="plus"></i> Add</button> <button class="btn sm" onclick="copyAll()"><i data-lucide="copy" style="color:#fff"></i> Copy all</button></div></div><div id="trk"></div><div id="qs"></div></div>
+<div class="card" style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><b>Download Project Brief</b><button class="btn sm" onclick="dl('pdf')">PDF</button><button class="btn sm s" onclick="dl('txt')">Text file</button><span id="dlm" class="sub" style="margin:0"></span></div></div>
+</main>
+<footer><div><b>BriefReady</b> · Clarify Early. Never Assume.</div><div>© 2026</div></footer></div></div>
+<script>
+const SYS=`You are a requirements analyst for freelancers. Analyze the CLIENT MESSAGE only. NEVER invent requirements or treat assumptions as facts.
+- confirmed: explicitly stated. Each needs "evidence" = an EXACT substring copied from the message.
+- unclear: mentioned vaguely (e.g. "modern", "quickly"). Give "reason".
+- missing: important project info not provided at all.
+- extraction: projectType, goals, features, pages, design, audience, functional, deliverables, deadline, budget, content, technical (strings). Use "Not Specified" if absent.
+- questions: specific clarification questions for unclear+missing items, each with a short "category" (Design, Scope, Timeline, Budget, Audience, Content, Technical) and a "priority": "High" (blocks starting work: scope, deadline, budget, core features), "Medium" or "Low" (nice to know).
+- templateFields: an object with one key per FOCUS FIELD given, value = what the client stated or "Not Specified".
+- focus: 3 to 5 short tags (1-3 words each): the project type first, then the key topics still needing client confirmation (e.g. "Design Style","Deadline","Number of Pages").
+- suggestion: ONE sentence telling the freelancer what to ask the client to confirm before starting.
+Return ONLY raw JSON, no markdown: {"focus":[],"suggestion":"","confirmed":[{"item":"","evidence":""}],"unclear":[{"item":"","reason":""}],"missing":[{"item":""}],"extraction":{},"templateFields":{},"questions":[{"category":"","priority":"","text":""}]}`;
+const $=id=>document.getElementById(id);let cur=null,curId=0,curMsg='';
+const LABELS={projectType:'Project type',goals:'Project goals',features:'Required features',pages:'Number of pages',design:'Design preferences',audience:'Target audience',functional:'Functional requirements',deliverables:'Deliverables',deadline:'Deadline',budget:'Budget',content:'Content requirements',technical:'Technical preferences'};
+const ic=()=>lucide.createIcons();const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const H=()=>JSON.parse(localStorage.getItem('br_hist')||'[]');
+function view(v){if(v==='an')$('an').scrollIntoView({behavior:'smooth'})}
+function pct(d){const e=d.extraction||{},t=d.templateFields||{},a=[...Object.keys(LABELS).map(k=>val(e[k])),...Object.values(t).map(val)];return a.length?Math.round(a.filter(Boolean).length/a.length*100):0}
+function list(el,a){el.innerHTML=a.length?a.map(h=>{const n=h.data.missing.length+h.data.unclear.length;return`<div class="h" onclick="open2(${h.id})"><div><b>${esc(h.title||'Untitled')}</b><div class="sub" style="margin:0;font-size:13px">${esc(h.cat)} · ${new Date(h.id).toLocaleDateString()}</div></div><div><span class="pill" style="background:var(--sb);color:var(--navy2);margin-right:6px">${pct(h.data)}%</span><span class="bdg ${n?'o':'g'}">${n?'Needs clarification':'Complete'}</span></div></div>`}).join(''):'<p class="sub">No analyses yet. Try the Analyzer!</p>'}
+function stats(){const h=H(),n=h.filter(x=>x.data.missing.length+x.data.unclear.length).length;$('s1').textContent=h.length;$('s2').textContent=n;$('s3').textContent=h.length-n;$('s4').textContent=h.length?Math.round(h.reduce((a,x)=>a+pct(x.data),0)/h.length)+'%':'-';list($('recent'),h.slice(0,5))}
+function nav(id,el){const t=$(id).classList.contains('hide')?$('an'):$(id);t.scrollIntoView({behavior:'smooth'});document.querySelectorAll('.sb nav a').forEach(a=>a.classList.toggle('on',a===el))}
+function open2(id){const h=H().find(x=>x.id===id);view('an');$('title').value=h.title;$('msg').value=h.msg;curId=id;curMsg=h.msg;$('cat').value=h.cat;tpl();show(h.data)}
+function sample(){$('title').value='Business website';$('msg').value='I need a modern website for my business. It should look professional and be completed quickly.'}
+async function analyze(){const msg=$('msg').value.trim();$('err').innerHTML='';if(msg.length<5){$('err').innerHTML='<div class="err">Please paste a client message first.</div>';return}
+$('go').disabled=true;$('go').textContent='Analyzing...';
+try{const ai=await claude.use('sample');if(!ai)throw new Error('AI is unavailable here. Open this link while signed in to Claude.');
+const d=await ai.json(SYS+`\n\nProject title: ${$('title').value}\nCategory: ${$('cat').value}\nFOCUS FIELDS: ${(TPL[$('cat').value]||[]).join(', ')}\nCLIENT MESSAGE:\n\"\"\"${msg}\"\"\"`);
+const src=msg.toLowerCase().replace(/\s+/g,' ');d.claims=(d.confirmed||[]).length;d.alerts=[];d.unclear=d.unclear||[];d.missing=d.missing||[];d.questions=d.questions||[];d.questions.forEach(q=>{q.priority=['High','Medium','Low'].includes(q.priority)?q.priority:'Medium';q.status='Pending'});d.templateFields=d.templateFields||{};
+d.confirmed=(d.confirmed||[]).filter(c=>{const ok=c.evidence&&src.includes(String(c.evidence).toLowerCase().replace(/\s+/g,' '));if(!ok){d.alerts.push({item:c.item,evidence:c.evidence||''});d.unclear.push({item:c.item,reason:'Status: To be confirmed. No proof found in the original message.',flag:1})}return ok});
+curId=Date.now();curMsg=msg;const h=H();h.unshift({id:curId,title:$('title').value,cat:$('cat').value,msg,data:d});localStorage.setItem('br_hist',JSON.stringify(h.slice(0,30)));stats();show(d)}
+catch(e){$('err').innerHTML='<div class="err">'+esc(e.message)+'</div>'}
+$('go').disabled=false;$('go').textContent='Analyze Request ↗️';ic()}
+function show(d){cur=d;$('res').classList.remove('hide');
+$('c1').innerHTML=d.confirmed.map(c=>`<div class="it">${esc(c.item)}<small>“${esc(c.evidence)}”</small><span class="pill g" style="margin-top:6px;display:inline-block">✓ Quote verified</span></div>`).join('')||'<p class="ns">Nothing confirmed.</p>';
+$('c2').innerHTML=d.unclear.map(c=>`<div class="it">${esc(c.item)}<small>${esc(c.reason)}</small>${c.flag?'<span class="pill o" style="margin-top:6px;display:inline-block;background:#fff">⚠ To be confirmed</span>':''}</div>`).join('')||'<p class="ns">Nothing unclear.</p>';
+$('c3').innerHTML=d.missing.map(c=>`<div class="it">${esc(c.item)}</div>`).join('')||'<p class="ns">Nothing missing.</p>';
+$('ext').innerHTML=Object.keys(LABELS).map(k=>{let v=(d.extraction||{})[k];if(Array.isArray(v))v=v.join(', ');const ns=!v||/not specified/i.test(v);return`<tr><td>${LABELS[k]}</td><td class="${ns?'ns':''}">${ns?'Not Specified':esc(v)}</td></tr>`}).join('');
+cur.questions.forEach(q=>{q.priority=q.priority||'Medium';q.status=q.status||'Pending'});cur.templateFields=cur.templateFields||{};ov();ext2();score();ba();qs();$('res').scrollIntoView({behavior:'smooth'})}
+function qs(){const P=['High','Medium','Low'];
+$('qs').innerHTML=P.map(p=>{const a=cur.questions.map((q,i)=>[q,i]).filter(([q])=>q.priority===p);return a.length?`<div class="cat pr ${p}">${p} priority (${a.length})</div>`+a.map(([q,i])=>`<div class="q"><input value="${esc(q.text)}" oninput="cur.questions[${i}].text=this.value" onchange="persist()"><span class="pill" style="background:var(--sb);color:var(--p);white-space:nowrap">${esc(q.category||'General')}</span><select class="${q.status}" onchange="cur.questions[${i}].status=this.value;persist();qs()">${['Pending','Confirmed','Rejected'].map(x=>`<option ${x==q.status?'selected':''}>${x}</option>`).join('')}</select><select onchange="cur.questions[${i}].priority=this.value;persist();qs()">${P.map(x=>`<option ${x==p?'selected':''}>${x}</option>`).join('')}</select><button onclick="cp(${i})" title="Copy"><i data-lucide="copy"></i></button><button class="d" onclick="cur.questions.splice(${i},1);persist();qs()" title="Delete"><i data-lucide="trash-2"></i></button></div>`).join(''):''}).join('');trk();ic()}
+function addQ(){cur.questions.push({category:'Custom',priority:'Medium',status:'Pending',text:''});persist();qs()}
+const copy=t=>navigator.clipboard.writeText(t);
+function cp(i){copy(cur.questions[i].text)}
+function copyAll(){copy(cur.questions.map((q,i)=>`${i+1}. ${q.text}`).join('\n'))}
+const TPL={'Website Development':['Number of pages','Design style & references','Hosting & domain','CMS / platform','Content provided by','Integrations (forms, payments)','SEO & responsive needs'],'Mobile Application':['Platforms (iOS/Android)','Core features','User login & roles','Backend / API','Push notifications','App store publishing','Design assets'],'Graphic Design':['Deliverable type','Brand colors & fonts','Style references','Dimensions & formats','Number of revisions','Print or digital use','Source files'],'Digital Marketing':['Campaign goals & KPIs','Target audience','Channels (SEO, Ads, Social)','Monthly budget','Campaign duration','Existing brand assets','Reporting frequency'],'Other':[]};
+function tpl(){const t=TPL[$('cat').value]||[];$('tplf').innerHTML=t.length?'<div class="sub" style="font-size:13px;margin:0 0 6px">Template fields the AI will check:</div>'+t.map(x=>`<span>${esc(x)}</span>`).join(''):''}
+const val=v=>{if(Array.isArray(v))v=v.join(', ');return(!v||/not specified/i.test(v))?null:String(v)};
+function fields(){const e=cur.extraction||{},t=cur.templateFields||{};return[...Object.keys(LABELS).map(k=>[LABELS[k],val(e[k])]),...Object.entries(t).map(([k,v])=>[k+' ★',val(v)])]}
+function ext2(){$('ext').innerHTML=fields().map(([l,v],i)=>`<tr><td>${esc(l)}</td><td><input value="${esc(v||'')}" placeholder="Not Specified" onchange="editF(${i},this.value)"></td></tr>`).join('')}
+function editF(i,v){const K=Object.keys(LABELS);v=v.trim()||'Not Specified';if(i<K.length){cur.extraction=cur.extraction||{};cur.extraction[K[i]]=v}else cur.templateFields[Object.keys(cur.templateFields)[i-K.length]]=v;persist();ov();score();ba()}
+function score(){const f=fields(),n=f.filter(x=>x[1]).length,p=Math.round(n/f.length*100),c=p>=70?'var(--g)':p>=40?'var(--o)':'var(--r)';
+$('score').innerHTML=`<div class="score"><div class="ring" style="background:conic-gradient(${c} ${p*3.6}deg,var(--sb) 0)"><b>${p}%</b></div><div style="flex:1;min-width:240px"><h3>Brief Completeness Score</h3><p class="sub" style="margin:4px 0 10px">${p}% Complete — ${n} of ${f.length} key details provided.</p><div class="cat" style="margin-top:0">Missing information</div>${f.filter(x=>!x[1]).map(x=>`<span class="pill" style="background:var(--rb);color:var(--r);display:inline-block;margin:0 6px 6px 0">${esc(x[0].replace(' ★',''))}</span>`).join('')||'<span class="ns">Nothing missing 🎉</span>'}</div></div>`}
+function ba(){let o=esc(curMsg);cur.confirmed.forEach(c=>{const e=esc(c.evidence);if(e)o=o.split(e).join(`<mark class="g">${e}</mark>`)});const f=fields(),ok=f.filter(x=>x[1]),no=f.filter(x=>!x[1]);
+$('ba').innerHTML=`<div class="two"><div><div class="cat" style="margin-top:0">Before · Original request</div><div class="box">${o}</div><p class="sub" style="font-size:12px;margin-top:6px">Highlighted = phrases confirmed as requirements</p></div><div><div class="cat" style="margin-top:0">After · AI-structured brief</div>${ok.map(x=>`<div class="chg g"><b>${esc(x[0])}:</b> ${esc(x[1])}</div>`).join('')}${cur.unclear.map(x=>`<div class="chg o"><b>Needs detail:</b> ${esc(x.item)}</div>`).join('')}${no.map(x=>`<div class="chg r"><b>${esc(x[0].replace(' ★',''))}:</b> To be clarified</div>`).join('')}</div></div>`}
+function trk(){const c=s=>cur.questions.filter(q=>q.status===s).length,t=cur.questions.length||1;
+$('trk').innerHTML=`<div style="margin:12px 0"><b>Client Approval Tracker</b> <span class="pill o">${c('Pending')} Pending</span> <span class="pill g">${c('Confirmed')} Confirmed</span> <span class="pill" style="background:var(--rb);color:var(--r)">${c('Rejected')} Rejected</span><div class="bar"><div style="width:${Math.round((t-c('Pending'))/t*100)}%"></div></div></div>`}
+function ov(){const nd=cur.unclear.length+cur.missing.length;$('stat').className='bdg '+(nd?'o':'g');$('stat').textContent=nd?'Needs clarification':'Brief complete';[['n1',cur.confirmed],['n2',cur.unclear],['n3',cur.missing]].forEach(([id,a])=>$(id).textContent=String(a.length).padStart(2,'0'));
+const miss=fields().filter(x=>!x[1]).map(x=>x[0].replace(' ★','')),tg=(Array.isArray(cur.focus)&&cur.focus.length?cur.focus:[val((cur.extraction||{}).projectType)||$('cat').value,...miss.slice(0,3)]).slice(0,6);
+const al=cur.alerts||[],nv=cur.confirmed.length,tt=nv+al.length;$('alerts').innerHTML=(tt?`<div class="card" style="margin-top:16px;display:flex;gap:10px;align-items:center"><i data-lucide="shield-check" style="color:var(--g)"></i><div><b>Quote Verification:</b> ${nv} of ${tt} AI-confirmed claims matched the client's exact words.</div></div>`:'')+al.map(x=>`<div class="card warn"><b>⚠ Potential Unsupported Information</b><p>AI-generated claim does not match the original client message.</p><p><b>Claim:</b> ${esc(x.item)}</p><p>Status automatically downgraded to <b>To be confirmed</b>.</p></div>`).join('');ic();
+$('tags').innerHTML=tg.map(t=>`<span>${esc(t)}</span>`).join('');
+$('sug').textContent=cur.suggestion||('Ask your client to confirm '+(miss.slice(0,3).join(', ')||'the remaining details')+' before development starts.')}
+function persist(){const h=H(),e=h.find(x=>x.id===curId);if(e){e.data=cur;localStorage.setItem('br_hist',JSON.stringify(h));stats()}}
+function briefText(){const f=fields();return['PROJECT BRIEF - '+($('title').value||'Untitled'),'Category: '+$('cat').value,'Completeness: '+$('score').querySelector('.ring b').textContent,'','ORIGINAL CLIENT REQUEST',curMsg,'','CONFIRMED REQUIREMENTS',...cur.confirmed.map(c=>'- '+c.item+' (client said: "'+c.evidence+'")'),'','UNCLEAR',...cur.unclear.map(c=>'- '+c.item+': '+c.reason),'','MISSING',...cur.missing.map(c=>'- '+c.item),'','PROJECT DETAILS',...f.map(x=>'- '+x[0].replace(' ★','')+': '+(x[1]||'Not Specified')),'','CLARIFICATION QUESTIONS',...['High','Medium','Low'].flatMap(p=>cur.questions.filter(q=>q.priority===p).map(q=>'['+p+'] '+q.text+' ('+q.status+')'))].join('\n')}
+async function dl(t){const m=$('dlm');m.textContent='';try{const d=await claude.use('downloads');if(!d)throw new Error('Downloads are unavailable in this view.');const txt=briefText(),name=($('title').value||'project').replace(/\W+/g,'-').toLowerCase()+'-brief';
+if(t==='txt')await d.save({filename:name+'.txt',data:txt});
+else{const doc=new jspdf.jsPDF(),w=doc.splitTextToSize(txt,180);let y=15;w.forEach(l=>{if(y>282){doc.addPage();y=15}doc.setFontSize(10);doc.text(l,15,y);y+=6});await d.save({filename:name+'.pdf',data:doc.output('arraybuffer')})}
+m.textContent='Saved ✓'}catch(e){m.textContent=e.message||'Download failed'}}
+stats();tpl();ic();
+</script></body></html>
