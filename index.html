@@ -169,7 +169,7 @@ function sample(){$('title').value='Business website';$('msg').value='I need a m
 $('go').disabled=true;$('go').textContent='Analyzing...';
 try{
 const record=await api('/analyses',{method:'POST',body:JSON.stringify({title:$('title').value.trim(),category:$('cat').value,message:msg})});
-curId=record.id;curMsg=record.msg;await loadHistory();show(record.data,record.version)}
+curId=record.id;curMsg=record.msg;await loadHistory();document.body.dataset.view='overview';document.querySelectorAll('.sb nav a').forEach(a=>a.classList.toggle('on',a.textContent.trim()==='Brief Overview'));show(record.data,record.version)}
 catch(e){$('err').innerHTML='<div class="err">'+esc(e.message)+'</div>'}
 $('go').disabled=false;$('go').textContent='Analyze Request ↗️';ic()}
 function show(d,version){cur=d;cur.version=version||cur.version||1;$('res').classList.remove('hide');
