@@ -71,6 +71,25 @@ h1,h2,h3{color:var(--navy)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}.st{display:flex;flex-direction:column;gap:2px}.st b{font-size:30px;color:var(--navy)}.st span{color:var(--tx2);font-size:14px}
 .st i{color:var(--p);background:var(--sb);border-radius:10px;padding:8px;width:38px;height:38px;margin-bottom:8px}
 @media(max-width:860px){.shell{grid-template-columns:1fr}.sb{position:static;height:auto;flex-direction:row;overflow:auto;padding:10px}.sb nav{display:flex;gap:6px}.sb nav a{white-space:nowrap;margin:0}.sb .logo,.sbf{display:none}.ov{grid-template-columns:1fr}}
+body:not([data-view]) #an,
+body:not([data-view]) #res,
+body[data-view="dashboard"] #an,
+body[data-view="dashboard"] #res,
+body[data-view="analyzer"] #dash,
+body[data-view="analyzer"] #res,
+body[data-view="overview"] #dash,
+body[data-view="overview"] #an,
+body[data-view="detail"] #dash,
+body[data-view="detail"] #an,
+body[data-view="history"] #an,
+body[data-view="history"] #res {
+  display: none !important;
+}
+body[data-view="history"] #dash > h2,
+body[data-view="history"] #dash > .stats {
+  display: none !important;
+}
+#detail { scroll-margin-top: 90px; }
 </style></head><body>
 <div class="shell"><aside class="sb"><div class="logo"><span><i data-lucide="file-check-2" style="color:#fff"></i></span>BriefReady</div>
 <nav><a class="on" onclick="nav('dash',this)"><i data-lucide="layout-dashboard"></i>Dashboard</a><a onclick="nav('an',this)"><i data-lucide="scan-search"></i>Analyzer</a><a onclick="nav('res',this)"><i data-lucide="gauge"></i>Brief Overview</a><a onclick="nav('detail',this)"><i data-lucide="file-text"></i>Detailed Brief</a><a onclick="nav('recent',this)"><i data-lucide="history"></i>History</a></nav>
@@ -119,23 +138,41 @@ const $=id=>document.getElementById(id);let cur=null,curId=0,curMsg='';
 const LABELS={projectType:'Project type',goals:'Project goals',features:'Required features',pages:'Number of pages',design:'Design preferences',audience:'Target audience',functional:'Functional requirements',deliverables:'Deliverables',deadline:'Deadline',budget:'Budget',content:'Content requirements',technical:'Technical preferences'};
 const ic=()=>lucide.createIcons();const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const H=()=>JSON.parse(localStorage.getItem('br_hist')||'[]');
+async function api(path,options={}) {
+  const response=await fetch('/api'+path,{credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},...options});
+  const body=await response.json().catch(()=>null);
+  if(!response.ok)throw new Error(body?.error?.message||'The server could not complete the request.');
+  return body;
+}
+async function loadHistory(){
+  try{
+    const server=await api('/analyses');
+    const local=H();
+    if(!server.items.length&&local.length){
+      await api('/analyses/import',{method:'POST',body:JSON.stringify({items:local})});
+      const imported=await api('/analyses');
+      localStorage.setItem('br_hist',JSON.stringify(imported.items));
+    }else{
+      localStorage.setItem('br_hist',JSON.stringify(server.items));
+    }
+  }catch(e){
+    $('err').innerHTML='<div class="err">'+esc(e.message)+'</div>';
+  }
+  stats();
+}
 function view(v){if(v==='an')$('an').scrollIntoView({behavior:'smooth'})}
 function pct(d){const e=d.extraction||{},t=d.templateFields||{},a=[...Object.keys(LABELS).map(k=>val(e[k])),...Object.values(t).map(val)];return a.length?Math.round(a.filter(Boolean).length/a.length*100):0}
 function list(el,a){el.innerHTML=a.length?a.map(h=>{const n=h.data.missing.length+h.data.unclear.length;return`<div class="h" onclick="open2(${h.id})"><div><b>${esc(h.title||'Untitled')}</b><div class="sub" style="margin:0;font-size:13px">${esc(h.cat)} · ${new Date(h.id).toLocaleDateString()}</div></div><div><span class="pill" style="background:var(--sb);color:var(--navy2);margin-right:6px">${pct(h.data)}%</span><span class="bdg ${n?'o':'g'}">${n?'Needs clarification':'Complete'}</span></div></div>`}).join(''):'<p class="sub">No analyses yet. Try the Analyzer!</p>'}
 function stats(){const h=H(),n=h.filter(x=>x.data.missing.length+x.data.unclear.length).length;$('s1').textContent=h.length;$('s2').textContent=n;$('s3').textContent=h.length-n;$('s4').textContent=h.length?Math.round(h.reduce((a,x)=>a+pct(x.data),0)/h.length)+'%':'-';list($('recent'),h.slice(0,5))}
-function nav(id,el){const t=$(id).classList.contains('hide')?$('an'):$(id);t.scrollIntoView({behavior:'smooth'});document.querySelectorAll('.sb nav a').forEach(a=>a.classList.toggle('on',a===el))}
-function open2(id){const h=H().find(x=>x.id===id);view('an');$('title').value=h.title;$('msg').value=h.msg;curId=id;curMsg=h.msg;$('cat').value=h.cat;tpl();show(h.data)}
-function sample(){$('title').value='Business website';$('msg').value='I need a modern website for my business. It should look professional and be completed quickly.'}
-async function analyze(){const msg=$('msg').value.trim();$('err').innerHTML='';if(msg.length<5){$('err').innerHTML='<div class="err">Please paste a client message first.</div>';return}
+async function nav(id,el){if(['recent','res','detail'].includes(id))await loadHistory();if(['res','detail'].includes(id)&&$('res').classList.contains('hide')){const latest=H().sort((a,b)=>b.id-a.id)[0];if(latest)await open2(latest.id);else{id='an';el=document.querySelectorAll('.sb nav a')[1]}}document.body.dataset.view=id==='recent'?'history':id==='dash'?'dashboard':id==='an'?'analyzer':id==='detail'?'detail':'overview';if(id==='detail')$('detail').scrollIntoView({behavior:'smooth',block:'start'});else if(id==='res')$('res').scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'});document.querySelectorAll('.sb nav a').forEach(a=>a.classList.toggle('on',a===el))}async function open2(id){try{const h=await api('/analyses/'+id);$('title').value=h.title;$('msg').value=h.msg;curId=h.id;curMsg=h.msg;$('cat').value=h.cat;tpl();show(h.data,h.version);document.body.dataset.view='overview';$('res').scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.sb nav a').forEach(a=>a.classList.toggle('on',a.textContent.trim()==='Brief Overview'))}catch(e){$('err').innerHTML='<div class="err">'+esc(e.message)+'</div>'}}
+function sample(){$('title').value='Business website';$('msg').value='I need a modern website for my business. It should look professional and be completed quickly.'}async function analyze(){const msg=$('msg').value.trim();$('err').innerHTML='';if(msg.length<5){$('err').innerHTML='<div class="err">Please paste a client message first.</div>';return}
 $('go').disabled=true;$('go').textContent='Analyzing...';
-try{const ai=await claude.use('sample');if(!ai)throw new Error('AI is unavailable here. Open this link while signed in to Claude.');
-const d=await ai.json(SYS+`\n\nProject title: ${$('title').value}\nCategory: ${$('cat').value}\nFOCUS FIELDS: ${(TPL[$('cat').value]||[]).join(', ')}\nCLIENT MESSAGE:\n\"\"\"${msg}\"\"\"`);
-const src=msg.toLowerCase().replace(/\s+/g,' ');d.claims=(d.confirmed||[]).length;d.alerts=[];d.unclear=d.unclear||[];d.missing=d.missing||[];d.questions=d.questions||[];d.questions.forEach(q=>{q.priority=['High','Medium','Low'].includes(q.priority)?q.priority:'Medium';q.status='Pending'});d.templateFields=d.templateFields||{};
-d.confirmed=(d.confirmed||[]).filter(c=>{const ok=c.evidence&&src.includes(String(c.evidence).toLowerCase().replace(/\s+/g,' '));if(!ok){d.alerts.push({item:c.item,evidence:c.evidence||''});d.unclear.push({item:c.item,reason:'Status: To be confirmed. No proof found in the original message.',flag:1})}return ok});
-curId=Date.now();curMsg=msg;const h=H();h.unshift({id:curId,title:$('title').value,cat:$('cat').value,msg,data:d});localStorage.setItem('br_hist',JSON.stringify(h.slice(0,30)));stats();show(d)}
+try{
+const record=await api('/analyses',{method:'POST',body:JSON.stringify({title:$('title').value.trim(),category:$('cat').value,message:msg})});
+curId=record.id;curMsg=record.msg;await loadHistory();show(record.data,record.version)}
 catch(e){$('err').innerHTML='<div class="err">'+esc(e.message)+'</div>'}
 $('go').disabled=false;$('go').textContent='Analyze Request ↗️';ic()}
-function show(d){cur=d;$('res').classList.remove('hide');
+function show(d,version){cur=d;cur.version=version||cur.version||1;$('res').classList.remove('hide');
 $('c1').innerHTML=d.confirmed.map(c=>`<div class="it">${esc(c.item)}<small>“${esc(c.evidence)}”</small><span class="pill g" style="margin-top:6px;display:inline-block">✓ Quote verified</span></div>`).join('')||'<p class="ns">Nothing confirmed.</p>';
 $('c2').innerHTML=d.unclear.map(c=>`<div class="it">${esc(c.item)}<small>${esc(c.reason)}</small>${c.flag?'<span class="pill o" style="margin-top:6px;display:inline-block;background:#fff">⚠ To be confirmed</span>':''}</div>`).join('')||'<p class="ns">Nothing unclear.</p>';
 $('c3').innerHTML=d.missing.map(c=>`<div class="it">${esc(c.item)}</div>`).join('')||'<p class="ns">Nothing missing.</p>';
@@ -164,11 +201,24 @@ const miss=fields().filter(x=>!x[1]).map(x=>x[0].replace(' ★','')),tg=(Array.i
 const al=cur.alerts||[],nv=cur.confirmed.length,tt=nv+al.length;$('alerts').innerHTML=(tt?`<div class="card" style="margin-top:16px;display:flex;gap:10px;align-items:center"><i data-lucide="shield-check" style="color:var(--g)"></i><div><b>Quote Verification:</b> ${nv} of ${tt} AI-confirmed claims matched the client's exact words.</div></div>`:'')+al.map(x=>`<div class="card warn"><b>⚠ Potential Unsupported Information</b><p>AI-generated claim does not match the original client message.</p><p><b>Claim:</b> ${esc(x.item)}</p><p>Status automatically downgraded to <b>To be confirmed</b>.</p></div>`).join('');ic();
 $('tags').innerHTML=tg.map(t=>`<span>${esc(t)}</span>`).join('');
 $('sug').textContent=cur.suggestion||('Ask your client to confirm '+(miss.slice(0,3).join(', ')||'the remaining details')+' before development starts.')}
-function persist(){const h=H(),e=h.find(x=>x.id===curId);if(e){e.data=cur;localStorage.setItem('br_hist',JSON.stringify(h));stats()}}
+async function persist(){
+  if(!curId||!cur.version)return;
+  try{
+    const record=await api('/analyses/'+curId,{method:'PATCH',body:JSON.stringify({
+      version:cur.version,
+      extraction:cur.extraction,
+      templateFields:cur.templateFields,
+      questions:cur.questions,
+    })});
+    cur=record.data;cur.version=record.version;await loadHistory();show(cur,record.version);
+  }catch(e){
+    $('err').innerHTML='<div class="err">'+esc(e.message)+'</div>';
+  }
+}
 function briefText(){const f=fields();return['PROJECT BRIEF - '+($('title').value||'Untitled'),'Category: '+$('cat').value,'Completeness: '+$('score').querySelector('.ring b').textContent,'','ORIGINAL CLIENT REQUEST',curMsg,'','CONFIRMED REQUIREMENTS',...cur.confirmed.map(c=>'- '+c.item+' (client said: "'+c.evidence+'")'),'','UNCLEAR',...cur.unclear.map(c=>'- '+c.item+': '+c.reason),'','MISSING',...cur.missing.map(c=>'- '+c.item),'','PROJECT DETAILS',...f.map(x=>'- '+x[0].replace(' ★','')+': '+(x[1]||'Not Specified')),'','CLARIFICATION QUESTIONS',...['High','Medium','Low'].flatMap(p=>cur.questions.filter(q=>q.priority===p).map(q=>'['+p+'] '+q.text+' ('+q.status+')'))].join('\n')}
-async function dl(t){const m=$('dlm');m.textContent='';try{const d=await claude.use('downloads');if(!d)throw new Error('Downloads are unavailable in this view.');const txt=briefText(),name=($('title').value||'project').replace(/\W+/g,'-').toLowerCase()+'-brief';
-if(t==='txt')await d.save({filename:name+'.txt',data:txt});
-else{const doc=new jspdf.jsPDF(),w=doc.splitTextToSize(txt,180);let y=15;w.forEach(l=>{if(y>282){doc.addPage();y=15}doc.setFontSize(10);doc.text(l,15,y);y+=6});await d.save({filename:name+'.pdf',data:doc.output('arraybuffer')})}
+async function dl(t){const m=$('dlm');m.textContent='';try{const txt=briefText(),name=($('title').value||'project').replace(/\W+/g,'-').toLowerCase()+'-brief';
+if(t==='txt'){const url=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=name+'.txt';a.click();URL.revokeObjectURL(url)}
+else{const doc=new jspdf.jsPDF(),w=doc.splitTextToSize(txt,180);let y=15;w.forEach(l=>{if(y>282){doc.addPage();y=15}doc.setFontSize(10);doc.text(l,15,y);y+=6});doc.save(name+'.pdf')}
 m.textContent='Saved ✓'}catch(e){m.textContent=e.message||'Download failed'}}
-stats();tpl();ic();
+loadHistory();tpl();ic();
 </script></body></html>
