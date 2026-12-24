@@ -74,7 +74,7 @@ Unclear inputs create a chain reaction:
 - **Ambiguity & Missing-Field Detection:** Surfaces vague words (e.g., *"modern"*, *"quickly"*) with reasons, alongside missing project details that stay explicitly marked `"Not Specified"`.
 - **Prioritized Clarification Questions:** Generates targeted follow-up questions categorized by *Design, Scope, Timeline, Budget, Audience, Content,* and *Technical*, with `Pending` / `Confirmed` / `Rejected` status controls.
 - **Editable Brief, Versioning & Export:** Users can update extracted fields, template fields, and questions inline (auto-incrementing `version`), revisit past briefs in **History**, and export to **PDF** or **Text** for client sign-off.
-
+**Clean Multi-View Workspace UI:** Sidebar navigation across Dashboard, Analyzer, Brief Overview, Detailed Brief, and History, tested end-to-end across local and live deployments.
 ---
 
 ## System Architecture & Verification Pipeline
