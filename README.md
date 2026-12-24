@@ -20,14 +20,12 @@
 
 ![BriefReady Live Walkthrough Slideshow](assets/demo-slideshow.gif)
 
-| 1. Client Request Analyzer | 2. Brief Overview & Quote Verification |
-| :---: | :---: |
-| ![Analyzer Screen](assets/01-analyzer.png)<br>*Paste raw client messages and select category templates* | ![Brief Overview Screen](assets/02-brief-overview.png)<br>*Confirmed, Unclear, and Missing requirements with exact quote checks* |
-
-| 3. Editable Brief & Clarification Questions | 4. Session History & Export |
-| :---: | :---: |
-| ![Detailed Brief Screen](assets/03-detailed-brief.png)<br>*Inline editing with automatic versioning (`v1`, `v2`, ...) and prioritized questions* | ![History Screen](assets/04-history.png)<br>*Reopen saved analyses and export to PDF or Text for client sign-off* |
-
+| Screen | What It Shows |
+| :--- | :--- |
+| **1. Client Request Analyzer** | Paste raw client messages and select category-specific templates |
+| **2. Brief Overview & Quote Verification** | Confirmed, Unclear, and Missing requirements backed by exact quote checks |
+| **3. Editable Brief & Clarification Questions** | Inline editing with automatic versioning (`v1`, `v2`, ...) and prioritized questions |
+| **4. Session History & Export** | Reopen saved analyses and export to PDF or Text for client sign-off |
 ---
 
 ## The Problem
