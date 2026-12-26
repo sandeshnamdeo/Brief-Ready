@@ -266,6 +266,7 @@ function sendError(res, err) {
 // --- Frontend Routes ---
 
 // Serve index.html at "/". Only explicitly routed files are exposed; server.js and .env remain private.
+app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
