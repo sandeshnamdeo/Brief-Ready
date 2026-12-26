@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BriefReady — Shared Project Brief</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --border: #dfe1e6;
+      --text: #172b4d;
+      --muted: #5e6c84;
+      --primary: #0052cc;
+      --primary-soft: #deebff;
+      --ok: #006644;
+      --ok-bg: #e3fcef;
+      --warn: #974f0c;
+      --warn-bg: #fffae6;
+      --danger: #bf2600;
+      --danger-bg: #ffebe6;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .readonly-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn:hover { opacity: 0.92; }
+
+    .container {
+      max-width: 980px;
+      margin: 28px auto 56px;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .risk-badge {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .risk-low { background: var(--ok-bg); color: var(--ok); }
+    .risk-medium { background: var(--warn-bg); color: var(--warn); }
+    .risk-high { background: var(--danger-bg); color: var(--danger); }
+
+    .suggestion {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: #f8f9fb;
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .tag {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .field-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fafbfc;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field-val {
+      font-size: 14px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .field-val.empty { color: var(--muted); font-style: italic; }
+
+    .item-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #fff;
+    }
+
+    .item.danger { border-left: 4px solid var(--danger); background: #fffafa; }
+    .item.warn { border-left: 4px solid #ff991f; background: #fffdf5; }
+    .item.ok { border-left: 4px solid #36b37e; }
+
+    .quote {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-style: italic;
+    }
+
+    .q-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--muted);
+    }
+
+    .pill-high { background: var(--danger-bg); color: var(--danger); }
+    .pill-medium { background: var(--warn-bg); color: var(--warn); }
+    .pill-low { background: var(--ok-bg); color: var(--ok); }
+    .pill-confirmed { background: var(--ok-bg); color: var(--ok); }
+    .pill-rejected { background: var(--danger-bg); color: var(--danger); }
+    .pill-pending { background: var(--primary-soft); color: var(--primary); }
+
+    .status-state {
+      text-align: center;
+      padding: 56px 24px;
+    }
+
+    .status-state h1 { font-size: 20px; margin-bottom: 8px; }
+    .status-state p { color: var(--muted); margin: 0; }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 24px;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, .no-print { display: none !important; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .card { break-inside: avoid; border-color: #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">BR</span>
+        <span>BriefReady</span>
+        <span class="readonly-pill">Client Sign-Off View (Read-Only)</span>
+      </div>
+      <div class="no-print">
+        <button id="printBtn" class="btn btn-primary" type="button" hidden>Print / Save PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="app">
+    <section class="card status-state">
+      <h1>Loading shared brief...</h1>
+      <p>Fetching verified requirements and open clarification questions.</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const EXTRACTION_LABELS = {
+        projectType: 'Project Type',
+        goals: 'Goals & Objectives',
+        features: 'Core Features',
+        pages: 'Pages / Screens',
+        design: 'Design & Branding',
+        audience: 'Target Audience',
+        functional: 'Functional Requirements',
+        deliverables: 'Deliverables',
+        deadline: 'Deadline / Timeline',
+        budget: 'Budget',
+        content: 'Content & Assets',
+        technical: 'Technical & Hosting'
+      };
+
+      function esc(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&')
+          .replace(/</g, '<')
+          .replace(/>/g, '>')
+          .replace(/"/g, '"')
+          .replace(/'/g, ''');
+      }
+
+      function formatDate(iso) {
+        if (!iso) return 'Not available';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return 'Not available';
+        return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+      }
+
+      function priorityClass(p) {
+        const low = String(p || '').toLowerCase();
+        if (low === 'high') return 'pill-high';
+        if (low === 'low') return 'pill-low';
+        return 'pill-medium';
+      }
+
+      function statusClass(s) {
+        const low = String(s || '').toLowerCase();
+        if (low === 'confirmed') return 'pill-confirmed';
+        if (low === 'rejected') return 'pill-rejected';
+        return 'pill-pending';
+      }
+
+      function riskClass(level) {
+        const low = String(level || '').toLowerCase();
+        if (low === 'high') return 'risk-high';
+        if (low === 'medium') return 'risk-medium';
+        return 'risk-low';
+      }
+
+      function renderError(title, message) {
+        document.getElementById('app').innerHTML =
+          '<section class="card status-state">' +
+            '<h1>' + esc(title) + '</h1>' +
+            '<p>' + esc(message) + '</p>' +
+          '</section>';
+      }
+
+      function renderBrief(payload) {
+        const d = payload.data || {};
+        const risk = d.scopeRisk || null;
+        const confirmed = Array.isArray(d.confirmed) ? d.confirmed : [];
+        const contradictions = Array.isArray(d.contradictions) ? d.contradictions : [];
+        const scopeCreep = Array.isArray(d.scopeCreepAlerts) ? d.scopeCreepAlerts : [];
+        const unclear = Array.isArray(d.unclear) ? d.unclear : [];
+        const missing = Array.isArray(d.missing) ? d.missing : [];
+        const questions = Array.isArray(d.questions) ? d.questions : [];
+        const extraction = d.extraction && typeof d.extraction === 'object' ? d.extraction : {};
+        const templateFields = d.templateFields && typeof d.templateFields === 'object' ? d.templateFields : {};
+        const focus = Array.isArray(d.focus) ? d.focus : [];
+
+        document.title = (payload.title || 'Shared Brief') + ' — BriefReady';
+
+        let html = '';
+
+        // 1. Header summary card
+        html += '<section class="card">';
+        html += '<div class="header-row">';
+        html += '<div>';
+        html += '<h1>' + esc(payload.title || 'Untitled Project Brief') + '</h1>';
+        html += '<div class="meta">';
+        html += '<span class="chip">' + esc(payload.cat || 'Other') + '</span>';
+        html += '<span>Version v' + esc(payload.version || 1) + '</span>';
+        html += '<span>Updated: ' + esc(formatDate(payload.updatedAt)) + '</span>';
+        html += '</div>';
+        html += '</div>';
+        if (risk) {
+          html += '<div class="risk-badge ' + riskClass(risk.level) + '">';
+          html += 'Scope Risk: ' + esc(risk.level || 'Low') + ' (' + esc(risk.score ?? 0) + '/100)';
+          html += '</div>';
+        }
+        html += '</div>';
+
+        if (d.suggestion) {
+          html += '<div class="suggestion"><strong>Priority Clarification:</strong> ' + esc(d.suggestion) + '</div>';
+        }
+
+        if (focus.length) {
+          html += '<div class="tags">';
+          focus.forEach(function (t) {
+            html += '<span class="tag">' + esc(t) + '</span>';
+          });
+          html += '</div>';
+        }
+        html += '</section>';
+
+        // 2. Contradictions & Scope Creep (only shown if present)
+        if (contradictions.length) {
+          html += '<section class="card">';
+          html += '<h2>Conflicting Requirements to Resolve (' + contradictions.length + ')</h2>';
+          html += '<ul class="item-list">';
+          contradictions.forEach(function (c) {
+            html += '<li class="item danger">';
+            html += '<div class="q-meta"><span class="pill ' + priorityClass(c.severity) + '">' + esc(c.severity || 'High') + '</span>';
+            html += '<span>' + esc(c.topic || 'Requirement Conflict') + '</span></div>';
+            if (c.explanation) html += '<div>' + esc(c.explanation) + '</div>';
+            if (c.quoteA) html += '<div class="quote">Statement A: "' + esc(c.quoteA) + '"</div>';
+            if (c.quoteB) html += '<div class="quote">Statement B: "' + esc(c.quoteB) + '"</div>';
+            html += '</li>';
+          });
+          html += '</ul></section>';
+        }
+
+        if (scopeCreep.length) {
+          html += '<section class="card">';
+          html += '<h2>Added Scope After Initial Brief (' + scopeCreep.length + ')</h2>';
+          html += '<ul class="item-list">';
+          scopeCreep.forEach(function (s) {
+            html += '<li class="item warn">';
+            html += '<div class="q-meta"><span class="pill ' + priorityClass(s.severity) + '">' + esc(s.severity || 'Medium') + '</span>';
+            if (s.detectedAtVersion) html += '<span class="pill">Added in v' + esc(s.detectedAtVersion) + '</span>';
+            html += '</div>';
+            html += '<div><strong>' + esc(s.item) + '</strong></div>';
+            if (s.evidence) html += '<div class="quote">"' + esc(s.evidence) + '"</div>';
+            html += '</li>';
+          });
+          html += '</ul></section>';
+        }
+
+        // 3. Structured Project Brief
+        html += '<section class="card">';
+        html += '<h2>Structured Project Brief</h2>';
+        html += '<div class="grid-2">';
+        Object.keys(EXTRACTION_LABELS).forEach(function (key) {
+          const val = extraction[key] || 'Not Specified';
+          const isEmpty = String(val).trim().toLowerCase() === 'not specified';
+          html += '<div class="field-box">';
+          html += '<div class="field-label">' + esc(EXTRACTION_LABELS[key]) + '</div>';
+          html += '<div class="field-val' + (isEmpty ? ' empty' : '') + '">' + esc(val) + '</div>';
+          html += '</div>';
+        });
+        Object.keys(templateFields).forEach(function (key) {
+          const val = templateFields[key] || 'Not Specified';
+          const isEmpty = String(val).trim().toLowerCase() === 'not specified';
+          html += '<div class="field-box">';
+          html += '<div class="field-label">' + esc(key) + '</div>';
+          html += '<div class="field-val' + (isEmpty ? ' empty' : '') + '">' + esc(val) + '</div>';
+          html += '</div>';
+        });
+        html += '</div></section>';
+
+        // 4. Confirmed Requirements with Verbatim Evidence
+        html += '<section class="card">';
+        html += '<h2>Quote-Verified Requirements (' + confirmed.length + ')</h2>';
+        if (confirmed.length) {
+          html += '<ul class="item-list">';
+          confirmed.forEach(function (c) {
+            html += '<li class="item ok">';
+            html += '<div><strong>' + esc(c.item) + '</strong></div>';
+            if (c.evidence) html += '<div class="quote">Source quote: "' + esc(c.evidence) + '"</div>';
+            html += '</li>';
+          });
+          html += '</ul>';
+        } else {
+          html += '<p style="color:var(--muted);margin:0;">No quote-verified requirements recorded yet.</p>';
+        }
+        html += '</section>';
+
+        // 5. Clarification Questions
+        html += '<section class="card">';
+        html += '<h2>Clarification Questions (' + questions.length + ')</h2>';
+        if (questions.length) {
+          html += '<ul class="item-list">';
+          questions.forEach(function (q) {
+            html += '<li class="item">';
+            html += '<div class="q-meta">';
+            html += '<span class="pill">' + esc(q.category || 'General') + '</span>';
+            html += '<span class="pill ' + priorityClass(q.priority) + '">' + esc(q.priority || 'Medium') + ' Priority</span>';
+            html += '<span class="pill ' + statusClass(q.status) + '">' + esc(q.status || 'Pending') + '</span>';
+            html += '</div>';
+            html += '<div>' + esc(q.text) + '</div>';
+            if (q.resolvedEvidence) {
+              html += '<div class="quote">Client confirmation: "' + esc(q.resolvedEvidence) + '"</div>';
+            }
+            html += '</li>';
+          });
+          html += '</ul>';
+        } else {
+          html += '<p style="color:var(--muted);margin:0;">No pending clarification questions.</p>';
+        }
+        html += '</section>';
+
+        // 6. Missing & Unclear Details
+        if (missing.length || unclear.length) {
+          html += '<section class="card">';
+          html += '<h2>Open Gaps & Ambiguities</h2>';
+          html += '<div class="grid-2">';
+
+          html += '<div>';
+          html += '<div class="field-label" style="margin-bottom:8px;">Missing Details (' + missing.length + ')</div>';
+          if (missing.length) {
+            html += '<ul class="item-list">';
+            missing.forEach(function (m) {
+              html += '<li class="item">' + esc(m.item) + '</li>';
+            });
+            html += '</ul>';
+          } else {
+            html += '<p style="color:var(--muted);margin:0;">None</p>';
+          }
+          html += '</div>';
+
+          html += '<div>';
+          html += '<div class="field-label" style="margin-bottom:8px;">Unclear / Subjective Terms (' + unclear.length + ')</div>';
+          if (unclear.length) {
+            html += '<ul class="item-list">';
+            unclear.forEach(function (u) {
+              html += '<li class="item warn"><strong>' + esc(u.item) + '</strong>';
+              if (u.reason) html += '<div style="font-size:13px;color:var(--muted);margin-top:4px;">' + esc(u.reason) + '</div>';
+              html += '</li>';
+            });
+            html += '</ul>';
+          } else {
+            html += '<p style="color:var(--muted);margin:0;">None</p>';
+          }
+          html += '</div>';
+
+          html += '</div></section>';
+        }
+
+        html += '<div class="footer-note">Generated by BriefReady — Read-only shared specification. Original raw messages and internal edit history remain private.</div>';
+
+        document.getElementById('app').innerHTML = html;
+
+        const printBtn = document.getElementById('printBtn');
+        printBtn.hidden = false;
+        printBtn.onclick = function () { window.print(); };
+      }
+
+      async function init() {
+        const parts = window.location.pathname.split('/').filter(Boolean);
+        const token = parts.length >= 2 && parts[0] === 'share' ? parts[1] : '';
+
+        if (!token) {
+          renderError('Invalid Brief Link', 'No valid share token was found in this URL.');
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/share/' + encodeURIComponent(token));
+          const body = await res.json().catch(function () { return {}; });
+          if (!res.ok) {
+            renderError(
+              'Brief Unavailable',
+              (body && body.error && body.error.message) || 'This share link is invalid or has been revoked.'
+            );
+            return;
+          }
+          renderBrief(body);
+        } catch (err) {
+          renderError('Connection Error', 'Unable to load the shared brief right now. Please refresh and try again.');
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
