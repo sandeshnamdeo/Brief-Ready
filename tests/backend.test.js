@@ -317,7 +317,7 @@ describe('Express API Integration (Offline In-Memory Mode)', () => {
         ]
       })
     });
-    assert.equal(impRes.status, 200);
+    assert.equal(impRes.status, 201);
 
     // 2. Workspace B sees 0 briefs and gets 404 on GET, PATCH, DELETE
     const listB = await fetch(`${baseUrl}/api/analyses`, {
