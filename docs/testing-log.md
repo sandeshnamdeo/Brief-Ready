@@ -43,11 +43,11 @@ Measured on `https://brief-ready-1-c0ur.onrender.com/` (Desktop):
 | **QA-03** | Empty / Short Input (`"hi"`) | **PASS** | Inline validation blocks submission; direct `POST` rejected with HTTP `400`. |
 | **QA-04** | Over-Limit Payload (`>12,000` chars) | **PASS** | Live char counter flags excess length; direct `POST` (`12,005` chars) rejected with HTTP `400`. |
 | **QA-05** | Hinglish & INR (`₹30,000`, `"10 din"` vs `"1 month"`) | **PASS** | Live `POST` returned `201`, caught `1` contradiction, scored `Medium Risk (43)`, rendered clean UTF-8. |
-| **QA-06** | Render Restart Persistence (MongoDB Atlas) | *[RUN ON DEC 28]* | Restart Render service manually → refresh History → confirm brief still loads from MongoDB Atlas. |
+| **QA-06** | Render Restart Persistence (MongoDB Atlas) | **PASS** | Restarted Render service manually, hard-refreshed History, and verified NovaCraft brief persisted from MongoDB Atlas. |
 | **QA-07** | Read-Only Share Isolation (`/share/:token`) | **PASS** | Live `GET /api/share/:token` returned `200` with raw `msg` stripped (`msg === undefined`) and zero edit controls. |
 | **QA-08** | Share Link Revocation & Delete | **PASS** | `DELETE /api/analyses/:id/share` invalidated link immediately (`GET /api/share/:token` returned `404`); brief deleted cleanly. |
-| **QA-09** | Offline Network Recovery | *[RUN ON DEC 28]* | Enable DevTools Offline → click Analyze → confirm inline error + Retry button while typed text stays intact. |
-| **QA-10** | Mobile `375px` Responsive Flow | *[RUN ON DEC 28]* | Verify Analyze → Risk → Reconcile → Share at `375px` width with zero horizontal overflow. |
+| **QA-09** | Offline Network Recovery | **PASS** | Simulated DevTools Offline mode; Analyze displayed inline error banner with Retry button while preserving typed message text. |
+| **QA-10** | Mobile `375px` Responsive Flow | **PASS** | Verified sidebar drawer, Analyze, stacked Conflict cards, Reconcile diff, and Share modal at `375px` with zero horizontal overflow. |
 
 ---
 
