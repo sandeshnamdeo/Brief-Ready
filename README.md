@@ -1,211 +1,154 @@
-# BriefReady
+# BriefReady — Clarify Early. Never Assume.
 
-### AI-Powered Requirement Clarification & Scope Intelligence System
-> *"Turning Unclear Client Requests into Structured, Reliable Project Briefs."*
+[![Backend Tests](https://github.com/sandeshnamdeo/Brief-Ready/actions/workflows/test.yml/badge.svg)](https://github.com/sandeshnamdeo/Brief-Ready/actions/workflows/test.yml)
+![Node.js](https://img.shields.io/badge/Node.js-22.x-339933?logo=node.js&logoColor=white)
+![MongoDB Atlas](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)
+![Lighthouse Accessibility](https://img.shields.io/badge/Lighthouse_Accessibility-100%2F100-059669)
+![Lighthouse Best Practices](https://img.shields.io/badge/Lighthouse_Best_Practices-100%2F100-059669)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?style=for-the-badge&logo=render&logoColor=000)](https://brief-ready-1-c0ur.onrender.com)
-[![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=nodedotjs&logoColor=fff)](https://nodejs.org/)
-[![Gemini API](https://img.shields.io/badge/AI-Gemini%203.5%20Flash%20Lite-4285F4?style=for-the-badge&logo=googlegemini&logoColor=fff)](https://ai.google.dev/)
-[![Hackathon](https://img.shields.io/badge/CodeUnited%20India-National%20Hackathon-1E3A8A?style=for-the-badge)](#team-algo-sphere)
+**BriefReady** is an AI-powered requirement clarification and scope intelligence workspace for freelancers and agencies. Paste a messy WhatsApp, email, or Slack client request and BriefReady extracts structured specifications, verifies every confirmed claim against the client's exact words, flags hidden contradictions, scores scope risk deterministically, reconciles follow-up client replies (`v1 → v2`), and generates tokenized read-only client sign-off links.
 
-**Team Algo Sphere** | Technocrats Institute of Technology Excellence (B.Tech AIML, 1st Year)
-
-- **Live Web App:** https://brief-ready-1-c0ur.onrender.com  
-  *(Hosted on Render's free tier — the first request after inactivity may take 30–50 seconds to wake up.)*
-- **Source Repository:** https://github.com/sandeshnamdeo/Brief-Ready
+* **Live Production App (No Login Required):** https://brief-ready-1-c0ur.onrender.com
+* **Event:** CodeUnited India 2026 National Hackathon — Round 3 ("The Finish")
+* **Team:** Team Algo Sphere (Technocrats Institute of Technology Excellence)
 
 ---
 
-## Visual Walkthrough (Demo Slideshow & Screens)
+## 60-Second Judge Quick-Start (Zero Typing Required)
 
-![BriefReady Live Walkthrough Slideshow](assets/demo-slideshow.gif)
-
-| Screen | What It Shows |
-| :--- | :--- |
-| **1. Client Request Analyzer** | Paste raw client messages and select category-specific templates |
-| **2. Brief Overview & Quote Verification** | Confirmed, Unclear, and Missing requirements backed by exact quote checks |
-| **3. Editable Brief & Clarification Questions** | Inline editing with automatic versioning (`v1`, `v2`, ...) and prioritized questions |
-| **4. Session History & Export** | Reopen saved analyses and export to PDF or Text for client sign-off |
----
-
-## The Problem
-
-Freelancers, UI/UX designers, software development teams, and small digital agencies regularly quote and start projects from informal, vague client messages like:
-
-> *"I need a modern website for my business. It should look professional and be completed quickly."*
-
-Unclear inputs create a chain reaction:
-**Vague Request → Missing Specifications → Silent Assumptions → Scope Creep → Costly Rework.**
-
-### Core Pain Points
-- **Ambiguous Instructions:** Subjective words like *"modern"*, *"simple"*, *"professional"*, or *"ASAP"* mean different things to clients and builders.
-- **Missing Requirements:** Critical details—exact page counts, launch deadlines, content ownership, integrations, and budgets—are omitted upfront.
-- **Miscommunication & Scope Creep:** Unstated expectations surface mid-project, triggering avoidable revisions and shrinking margins.
-
-### Industry Context
-- **PMI Pulse of the Profession (2018):** Reported that **52% of projects** experienced scope creep.
-- **BetterBriefs Project (2021):** Estimated that roughly **one-third of marketing budgets** may be wasted due to poor briefing.
-
-*(Note: These published benchmarks come from broader project-management and marketing studies; direct freelancer validation is part of our next testing phase.)*
+1. Open **https://brief-ready-1-c0ur.onrender.com** and confirm the bottom-left pill shows **DB Connected (MongoDB)**.
+2. Click **Analyze New Request ↗** → select **Preset 1: Conflicting Website Brief (High Risk)**.
+3. Tick the **AI & Storage Disclosure** consent checkbox → click **Analyze Client Request ↗** *(note: first request after idle on Render free tier may wake up for ~30–50s with an inline status notice)*.
+4. Review the **Explainable Scope Risk** breakdown, **Side-by-Side Contradiction Cards** (`Statement A VS Statement B`), and **Quote-Verified Requirements**.
+5. Click **Reconcile Client Reply →** → click **Load Sample Client Reply (Demo)** → click **Verify Reply & Update Brief** to inspect the **`v1 → v2` Diff Table**, **Auto-Resolved Questions**, and amber **Scope Creep Alert Banner**.
+6. Click **Share with Client** → **Open Client View ↗** to test the standalone read-only `/share/:token` brief (including **Copy Open Questions** and **Print / Save PDF**), then test **Revoke Link** or **Delete Brief**.
 
 ---
 
-## Our Solution: Clarity Before Execution
+## What's Delivered in Round 3 (All 3 Committed Improvements)
 
-**BriefReady does not assume missing information.** Instead of acting like a generic chatbot that fills in blanks with guesses, BriefReady acts as a **requirement clarity and verification system** that separates what is proven from what still needs client confirmation.
+### 1. Hybrid Contradiction Detection & Explainable Scope Risk (`0–100`)
+* **Hybrid Verification:** Combines deterministic regex/numeric conflict detection (conflicting budgets, timelines, page counts, and technical scope) with Gemini semantic contradiction extraction, preserving verbatim `quoteA` and `quoteB` proof.
+* **Deterministic Risk Math:** Computes an explainable `0–100` score (`Low` / `Medium` / `High`) with an itemized point breakdown across contradictions, missing core specifications, vague terms, and scope creep—never an opaque black-box score.
+* **Zero-Hallucination Quote Verification:** Every AI-confirmed requirement is verified against the client's exact message; unsupported claims are automatically downgraded to **Unverified Claim** for human review.
 
-### How BriefReady Differs from Generic AI Chatbots
+### 2. Multi-Turn Client Reply Reconciliation & Version Diffing (`v1 → v2`)
+* Paste a client's follow-up reply into **Reconcile & Diff** to automatically update structured fields, resolve pending clarification questions with verbatim client quotes, detect newly introduced unquoted features (**Scope Creep Alerts**), and record a full `v1 → v2` field-by-field diff and version timeline.
 
-| Capability | Generic AI Chatbot | BriefReady |
-| :--- | :--- | :--- |
-| **Requirement Format** | Unstructured prose summaries | Structured brief with 12 core fields + category templates |
-| **Gap Handling** | Blends guesses with client facts | Strict **Confirmed / Unclear / Missing** separation |
-| **Hallucination Guardrail** | No automated source validation | Server-side **exact substring quote verification** |
-| **Follow-Up Output** | Broad, generic reply drafts | Prioritized (`High` / `Medium` / `Low`) context-specific questions |
-| **Scope Continuity** | One-off text response | Inline editable brief with automatic version tracking (`v1` → `v2`) |
-
----
-
-## Key Features Implemented
-
-- **Requirement Extraction:** Maps explicit client facts into 12 structured fields (`projectType`, `goals`, `features`, `pages`, `design`, `audience`, `functional`, `deliverables`, `deadline`, `budget`, `content`, `technical`).
-- **Category-Specific Template Checks:** Dynamically evaluates domain-relevant requirements across **Website Development**, **Mobile Application**, **Graphic Design**, **Digital Marketing**, and **Other**.
-- **Anti-Hallucination Evidence Verification:** Every `confirmed` requirement returned by the AI must include a verbatim `evidence` quote. Our backend checks `message.includes(evidence)`—any unverified claim is automatically downgraded to `unclear` (`flag: true`) and flagged in `alerts`.
-- **Ambiguity & Missing-Field Detection:** Surfaces vague words (e.g., *"modern"*, *"quickly"*) with reasons, alongside missing project details that stay explicitly marked `"Not Specified"`.
-- **Prioritized Clarification Questions:** Generates targeted follow-up questions categorized by *Design, Scope, Timeline, Budget, Audience, Content,* and *Technical*, with `Pending` / `Confirmed` / `Rejected` status controls.
-- **Editable Brief, Versioning & Export:** Users can update extracted fields, template fields, and questions inline (auto-incrementing `version`), revisit past briefs in **History**, and export to **PDF** or **Text** for client sign-off.
-**Clean Multi-View Workspace UI:** Sidebar navigation across Dashboard, Analyzer, Brief Overview, Detailed Brief, and History, tested end-to-end across local and live deployments.
----
-
-## System Architecture & Verification Pipeline
-
-```text
-Browser UI (index.html)
-        │
-        │  POST /api/analyses { title, category, message }
-        ▼
-Express Backend (server.js on Render)
-        │
-        ├─► 1. Input Validation & Category Template Injection
-        ├─► 2. Google Gemini API (gemini-3.5-flash-lite, JSON mode, temp 0.2)
-        ├─► 3. Schema Normalization (safe defaults + "Not Specified" fallbacks)
-        ├─► 4. Rule-Based Quote Verification (exact substring check)
-        │       └─► Unverified claims ─► moved to "unclear" (flag: true) + "alerts"
-        ▼
-Versioned Session Store (numeric timestamp ID, v1+) ─► JSON Response to UI
-```
+### 3. Persistent MongoDB Workspace, Privacy Controls & Read-Only Sharing (`/share/:token`)
+* **MongoDB Atlas Persistence:** Briefs, version history, and share tokens survive server restarts and deployments.
+* **Privacy & User Control:** Explicit pre-analysis AI consent gate (enforced on both frontend and backend), server-side API keys, single-brief deletion, and full workspace wipe with accessible confirmation modals.
+* **Tokenized Read-Only Client View:** `POST /api/analyses/:id/share` generates a cryptographic read-only URL (`/share/:token`) that strips private raw chat logs and internal edit history while giving clients a clean Print-to-PDF sign-off brief. Links can be regenerated or revoked anytime (`DELETE /api/analyses/:id/share`).
 
 ---
 
-## Tech Stack
+## Architecture & Repository Layout
 
-| Layer | Technology | Responsibility |
-| :--- | :--- | :--- |
-| **Frontend** | HTML5, CSS3, Vanilla JavaScript (`index.html`) | Workspace dashboard, analyzer, verification audit view, inline brief editor, PDF/text export |
-| **Backend** | Node.js, Express (`^4.21.2`), `dotenv` (`^16.4.5`) | Static UI serving (`/`), REST API orchestration, schema normalization, rule-based quote verification |
-| **AI Engine** | Google Gemini API (`v1beta` REST) — **`gemini-3.5-flash-lite`** | Structured JSON extraction, vague-term detection, prioritized clarification question generation |
-| **Deployment** | Render (Node Web Service) | Unified full-stack hosting with secure server-side environment variables |
-
----
-
-## REST API Reference
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/` | Serves the BriefReady web application (`index.html`) |
-| `GET` | `/api/analyses` | Returns all analyzed briefs from the active session store |
-| `POST` | `/api/analyses` | Runs Gemini extraction + quote verification and stores a new `v1` brief |
-| `GET` | `/api/analyses/:id` | Fetches a single brief by its numeric timestamp ID |
-| `PATCH` | `/api/analyses/:id` | Updates `extraction`, `templateFields`, and/or `questions`, incrementing `version` |
-| `POST` | `/api/analyses/import` | Bulk-imports briefs when the in-memory session store is empty |
-
-### Example `POST /api/analyses` Request
-```json
-{
-  "title": "Business website",
-  "category": "Website Development",
-  "message": "I need a modern website for my business. It should look professional and be completed quickly."
-}
-```
-
----
-
-## Responsible AI, Security & Privacy
-
-- **Server-Side Secret Isolation:** `GEMINI_API_KEY` is stored strictly in server environment variables (`.env` locally, Render Environment Variables in production) and is never sent to or exposed in the browser.
-- **Zero Unverified Confirmations:** Automated substring verification prevents hallucinated requirements from appearing as confirmed client facts.
-- **Minimal Data Retention:** The current MVP uses ephemeral in-memory session storage (`store`)—no client messages are persisted in an external database; data clears automatically on server restart.
-- **Human-in-the-Loop Control:** Freelancers review, edit, confirm, or reject every extracted item and question before sharing a brief with clients.
-
----
-
-## Project Structure
+BriefReady runs as a unified, zero-framework-bloat **Node.js + Express** server with modular **ES6 Vanilla JavaScript** and **WCAG 2.1 AA CSS** (including self-hosted `jsPDF` to avoid third-party CDN tracking warnings).
 
 ```text
 Brief-Ready/
-├── assets/               # Demo slideshow GIF & application screenshots
-├── index.html            # Frontend workspace UI
-├── server.js             # Express API, Gemini integration & quote verification
-├── package.json          # Project metadata, scripts & dependencies
-├── .gitignore            # Excludes node_modules/, .env, logs
-└── README.md             # Project documentation
+├── server.js                      # Express API, static asset serving, security & validation
+├── index.html                     # WCAG 2.1 AA modular workspace shell
+├── src/
+│   ├── db/mongo.js                # MongoDB Atlas connection & fallback handling
+│   ├── models/Analysis.js         # Mongoose schema (versionHistory, shareToken, scopeRisk)
+│   └── services/
+│       ├── analysisService.js     # Gemini extraction & quote verification pipeline
+│       ├── contradictionService.js# Hybrid deterministic + semantic conflict detector
+│       ├── riskService.js         # Deterministic 0-100 Explainable Scope Risk engine
+│       ├── reconcileService.js    # Multi-turn reply reconciliation, diff & scope creep
+│       └── shareService.js        # Tokenized read-only brief sanitization
+├── public/
+│   ├── share.html                 # Standalone read-only client brief & Print-to-PDF page
+│   ├── css/
+│   │   ├── tokens.css             # WCAG 2.1 AA verified color & typography tokens
+│   │   └── app.css                # Responsive workspace, cards, modals & mobile reflow
+│   └── js/
+│       ├── api.js                 # Fetch wrapper with 65s timeout & 4.5s cold-start UX
+│       ├── utils.js               # XSS escaping, completeness math, toasts & focus trap
+│       ├── presets.js             # 3 judge demo presets + sample follow-up reply
+│       ├── ui-risk.js             # Scope Risk gauge & side-by-side Contradiction cards
+│       ├── ui-reconcile.js        # Reconcile panel, v1->v2 Diff & Scope Creep callout
+│       ├── ui-modals.js           # Accessible Delete, Clear Workspace & Share modals
+│       ├── app.js                 # Main controller, routing, state & PDF/TXT export
+│       └── vendor/jspdf.umd.min.js# Self-hosted jsPDF (zero third-party tracking warnings)
+├── tests/
+│   └── backend.test.js            # 10 automated node:test API & service verification checks
+├── .github/workflows/test.yml     # Automated GitHub Actions CI pipeline
+├── docs/testing-log.md            # Automated test results, QA matrix & usability log
+└── assets/round3/                 # High-resolution screenshots for Round 3 documentation
 ```
 
 ---
 
-## Run Locally
+## API Overview
 
-### Prerequisites
-- [Node.js](https://nodejs.org/) (v18 or higher)
-- A [Google AI Studio](https://aistudio.google.com/apikey) API key
-
-### Setup Steps
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/sandeshnamdeo/Brief-Ready.git](https://github.com/sandeshnamdeo/Brief-Ready.git)
-   cd Brief-Ready
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Create a `.env` file in the project root:**
-   ```env
-   GEMINI_API_KEY=your_google_ai_studio_api_key
-   GEMINI_MODEL=gemini-3.5-flash-lite
-   ```
-
-4. **Start the server:**
-   ```bash
-   npm start
-   ```
-
-5. Open **`http://localhost:3000`** in your browser.
+| Method & Endpoint | Purpose |
+| :--- | :--- |
+| `GET /api/health` | Server uptime, active model, and MongoDB connection status |
+| `GET /api/analyses` | List all saved briefs (`{ items: [...] }`) newest first |
+| `POST /api/analyses` | Analyze a client message (requires `consentAccepted: true`, 5–12,000 chars) |
+| `GET /api/analyses/:id` | Fetch a single brief with full `versionHistory` |
+| `PATCH /api/analyses/:id` | Save inline specification/question edits, recompute risk, bump version |
+| `POST /api/analyses/:id/reconcile` | Reconcile client follow-up reply (5–8,000 chars), return `lastDiff` & scope creep |
+| `POST /api/analyses/:id/share` | Generate or regenerate a tokenized read-only `/share/:token` link |
+| `DELETE /api/analyses/:id/share` | Revoke an active public share link immediately |
+| `GET /api/share/:token` | Public sanitized read-only brief payload (`404` when revoked/deleted) |
+| `DELETE /api/analyses/:id` | Permanently delete a single brief |
+| `DELETE /api/analyses?confirm=true` | Permanently clear all saved briefs |
 
 ---
 
-## Roadmap & Upcoming Enhancements
+## Testing, Accessibility & Quality Proof
 
-- **Automated Numeric Contradiction Detection:** Dedicated cross-checking for conflicting specs (e.g., *"3-page site"* vs. *"all 5 pages live"*).
-- **Primary Freelancer User Testing:** Structured validation surveys and usability audits with practicing freelancers and designers.
-- **Optional Persistent Workspace & Session Clear Controls:** User-controlled saved projects with one-click data deletion.
+* **Automated Backend Suite:** `10/10` tests passing via `npm test` (`node:test`) and verified automatically on every push via GitHub Actions CI.
+* **Google Lighthouse Audit (Live Render Production):**
+  * **Performance:** `99 / 100`
+  * **Accessibility:** `100 / 100` (WCAG 2.1 AA contrast, skip-to-content, semantic landmarks, linked labels, modal focus traps, `aria-live` announcements, and Color + Icon + Text pairing)
+  * **Best Practices:** `100 / 100` (Zero console errors, zero third-party tracking warnings, strict XSS escaping)
+  * **SEO:** `100 / 100`
+* **Live Production QA & Usability Study:** Full verification logs and peer feedback fixes are documented in [`docs/testing-log.md`](docs/testing-log.md).
+
+---
+
+## Privacy, Security & Responsible AI Design
+
+* **Zero Client-Side Secrets:** The Google Gemini API key and MongoDB URI are stored strictly in server environment variables.
+* **Explicit Pre-Analysis Consent:** Users must acknowledge AI processing and database storage before any client text is transmitted (enforced in both UI and `POST /api/analyses`).
+* **User-Controlled Lifecycle:** Single-brief deletion, full workspace clearing, and instant share-link revocation give users complete control over stored text.
+* **Human-in-the-Loop Verification:** BriefReady never auto-sends messages to clients—every confirmed requirement displays its verbatim client quote, unverified claims are auto-downgraded, and freelancers remain the final decision-maker.
+
+---
+
+## Known Limitations & Future Roadmap
+
+### Current Limitations
+* **Free-Tier Cold Starts:** Render's free hosting sleeps after inactivity (~30–50s first wake-up), mitigated with a 4.5s cold-start banner and 65s timeout + Retry flow.
+* **Shared Demo Workspace:** Built without mandatory user accounts so judges can test immediately without sign-up friction.
+* **Plain-Text Input Only:** Currently accepts pasted text/chat threads rather than direct PDF/DOCX/audio uploads.
+
+### Post-Hackathon Roadmap
+1. **Phase 1 (Accounts & Workspaces):** Email/OAuth authentication with per-freelancer isolated workspaces and custom agency branding on shared briefs.
+2. **Phase 2 (Multi-Modal Ingestion):** Direct upload of PDF RFPs, WhatsApp chat exports, and discovery call transcripts.
+3. **Phase 3 (Client Sign-Off & Integrations):** One-click client approval timestamps on `/share/:token` plus Notion, Linear, and Slack exports.
+
+---
+
+## Local Setup
+
+```bash
+git clone [https://github.com/sandeshnamdeo/Brief-Ready.git](https://github.com/sandeshnamdeo/Brief-Ready.git)
+cd Brief-Ready
+npm install
+cp .env.example .env   # Add GEMINI_API_KEY and optional MONGODB_URI
+npm test               # Run all 10 automated backend tests
+npm start              # Open http://localhost:3000
+```
 
 ---
 
 ## Team Algo Sphere
 
-**Institution:** Technocrats Institute of Technology Excellence | **Program:** B.Tech AIML (1st Year)
-
-| Name | Role | Key Contributions |
-| :--- | :--- | :--- |
-| **Sandesh Namdeo** | Team Leader | Backend architecture (`server.js`), Express REST API, Gemini API integration, evidence verification guardrails, Render deployment, frontend integration, presenting |
-| **Rajnandini Kumari** | Team Member | Frontend (`index.html`), UI/UX design, workflow testing, presenting |
-
----
-
-## AI Tools Disclosure
-
-- **Google Gemini API (`gemini-3.5-flash-lite`)** powers live server-side requirement extraction, ambiguity detection, and clarification question generation inside BriefReady.
-- AI assistants (Gemini and Claude) were used to assist with planning, copy refinement, and debugging guidance. All product, architectural, and implementation decisions are owned by **Team Algo Sphere**.
+* **Sandesh Namdeo (`sandeshnamdeo`)** — Team Leader, Backend Architecture, AI Verification & Reconciliation Pipeline, MongoDB Atlas, DevOps/CI, Full-Stack Round 3 Integration & QA
+* **Rajnandini Kumari (`rajnandini2302`)** — Frontend / UI-UX & Presentation Collaborator
