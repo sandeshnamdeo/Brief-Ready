@@ -268,6 +268,7 @@ function sendError(res, err) {
 // Serve index.html at "/". Only explicitly routed files are exposed; server.js and .env remain private.
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.get('/', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
@@ -379,6 +380,14 @@ app.post('/api/analyses', aiLimiter, async (req, res) => {
 // POST import: only works when the database/store is empty
 app.post('/api/analyses/import', async (req, res) => {
   try {
+    if (!isTestEnv() && req.headers['x-allow-import'] !== 'true') {
+      return res.status(410).json({
+        error: {
+          message: 'Automatic local browser import is disabled.',
+          code: 'IMPORT_DISABLED'
+        }
+      });
+    }
     const items = req.body && Array.isArray(req.body.items) ? req.body.items : null;
     if (!items) {
       return res.status(400).json({

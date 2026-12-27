@@ -102,7 +102,7 @@ body[data-view="history"] #dash > .stats {
 <div class="card st"><i data-lucide="alert-circle"></i><b id="s2">0</b><span>Need clarification</span></div>
 <div class="card st"><i data-lucide="badge-check"></i><b id="s3">0</b><span>Completed briefs</span></div>
 <div class="card st"><i data-lucide="pie-chart"></i><b id="s4">-</b><span>Avg. completeness</span></div></div>
-<h3 style="margin:22px 0 10px">Recent analyses</h3><div class="card" id="recent"></div></section>
+<div style="display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Recent analyses</h3><button class="btn sm s" id="clrBtn" onclick="clearAll()" style="color:var(--r);border-color:#f5c2c0;display:none">Clear all history</button></div><div class="card" id="recent"></div></section>
 <section id="an" class="card" style="margin-top:28px"><h2 class="l" style="margin-top:0">Paste your client request</h2>
 <div class="row"><input id="title" placeholder="Project title (optional)"><select id="cat" onchange="tpl()"><option>Website Development</option><option>Mobile Application</option><option>Graphic Design</option><option>Digital Marketing</option><option>Other</option></select></div><div class="chips" id="tplf"></div>
 <textarea id="msg" placeholder="Build a modern website quickly..."></textarea>
@@ -147,14 +147,7 @@ async function api(path,options={}) {
 async function loadHistory(){
   try{
     const server=await api('/analyses');
-    const local=H();
-    if(!server.items.length&&local.length){
-      await api('/analyses/import',{method:'POST',body:JSON.stringify({items:local})});
-      const imported=await api('/analyses');
-      localStorage.setItem('br_hist',JSON.stringify(imported.items));
-    }else{
-      localStorage.setItem('br_hist',JSON.stringify(server.items));
-    }
+    localStorage.setItem('br_hist',JSON.stringify(server.items||[]));
   }catch(e){
     $('err').innerHTML='<div class="err">'+esc(e.message)+'</div>';
   }
@@ -162,8 +155,10 @@ async function loadHistory(){
 }
 function view(v){if(v==='an')$('an').scrollIntoView({behavior:'smooth'})}
 function pct(d){const e=d.extraction||{},t=d.templateFields||{},a=[...Object.keys(LABELS).map(k=>val(e[k])),...Object.values(t).map(val)];return a.length?Math.round(a.filter(Boolean).length/a.length*100):0}
-function list(el,a){el.innerHTML=a.length?a.map(h=>{const n=h.data.missing.length+h.data.unclear.length;return`<div class="h" onclick="open2(${h.id})"><div><b>${esc(h.title||'Untitled')}</b><div class="sub" style="margin:0;font-size:13px">${esc(h.cat)} · ${new Date(h.id).toLocaleDateString()}</div></div><div><span class="pill" style="background:var(--sb);color:var(--navy2);margin-right:6px">${pct(h.data)}%</span><span class="bdg ${n?'o':'g'}">${n?'Needs clarification':'Complete'}</span></div></div>`}).join(''):'<p class="sub">No analyses yet. Try the Analyzer!</p>'}
-function stats(){const h=H(),n=h.filter(x=>x.data.missing.length+x.data.unclear.length).length;$('s1').textContent=h.length;$('s2').textContent=n;$('s3').textContent=h.length-n;$('s4').textContent=h.length?Math.round(h.reduce((a,x)=>a+pct(x.data),0)/h.length)+'%':'-';list($('recent'),h.slice(0,5))}
+function list(el,a){el.innerHTML=a.length?a.map(h=>{const n=h.data.missing.length+h.data.unclear.length;return`<div class="h" onclick="open2(${h.id})"><div><b>${esc(h.title||'Untitled')}</b><div class="sub" style="margin:0;font-size:13px">${esc(h.cat)} · ${new Date(h.id).toLocaleDateString()}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="pill" style="background:var(--sb);color:var(--navy2)">${pct(h.data)}%</span><span class="bdg ${n?'o':'g'}">${n?'Needs clarification':'Complete'}</span><button class="btn sm s" style="color:var(--r);border-color:#f5c2c0;padding:5px 8px" title="Delete brief" onclick="delOne(${h.id},event)"><i data-lucide="trash-2"></i></button></div></div>`}).join(''):'<p class="sub">No analyses yet. Try the Analyzer!</p>';ic()}
+async function delOne(id,ev){if(ev)ev.stopPropagation();if(!confirm('Delete this brief permanently?'))return;try{await api('/analyses/'+id,{method:'DELETE'});if(curId===id){cur=null;curId=0;$('res').classList.add('hide')}await loadHistory()}catch(e){$('err').innerHTML='<div class="err">'+esc(e.message)+'</div>'}}
+async function clearAll(){if(!confirm('Permanently delete ALL saved briefs?'))return;try{await api('/analyses?confirm=true',{method:'DELETE'});cur=null;curId=0;localStorage.removeItem('br_hist');$('res').classList.add('hide');await loadHistory()}catch(e){$('err').innerHTML='<div class="err">'+esc(e.message)+'</div>'}}
+function stats(){const h=H(),n=h.filter(x=>x.data.missing.length+x.data.unclear.length).length;$('s1').textContent=h.length;$('s2').textContent=n;$('s3').textContent=h.length-n;$('s4').textContent=h.length?Math.round(h.reduce((a,x)=>a+pct(x.data),0)/h.length)+'%':'-';if($('clrBtn'))$('clrBtn').style.display=h.length?'':'none';list($('recent'),h)}
 async function nav(id,el){if(['recent','res','detail'].includes(id))await loadHistory();if(['res','detail'].includes(id)&&$('res').classList.contains('hide')){const latest=H().sort((a,b)=>b.id-a.id)[0];if(latest)await open2(latest.id);else{id='an';el=document.querySelectorAll('.sb nav a')[1]}}document.body.dataset.view=id==='recent'?'history':id==='dash'?'dashboard':id==='an'?'analyzer':id==='detail'?'detail':'overview';if(id==='detail')$('detail').scrollIntoView({behavior:'smooth',block:'start'});else if(id==='res')$('res').scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'});document.querySelectorAll('.sb nav a').forEach(a=>a.classList.toggle('on',a===el))}async function open2(id){try{const h=await api('/analyses/'+id);$('title').value=h.title;$('msg').value=h.msg;curId=h.id;curMsg=h.msg;$('cat').value=h.cat;tpl();show(h.data,h.version);document.body.dataset.view='overview';$('res').scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.sb nav a').forEach(a=>a.classList.toggle('on',a.textContent.trim()==='Brief Overview'))}catch(e){$('err').innerHTML='<div class="err">'+esc(e.message)+'</div>'}}
 function sample(){$('title').value='Business website';$('msg').value='I need a modern website for my business. It should look professional and be completed quickly.'}async function analyze(){const msg=$('msg').value.trim();$('err').innerHTML='';if(msg.length<5){$('err').innerHTML='<div class="err">Please paste a client message first.</div>';return}
 $('go').disabled=true;$('go').textContent='Analyzing...';
