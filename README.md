@@ -12,6 +12,12 @@
 * **Event:** CodeUnited India 2026 National Hackathon — Round 3 ("The Finish")
 * **Team:** Team Algo Sphere (Technocrats Institute of Technology Excellence)
 
+<p align="center">
+  <img src="assets/round3/demo.gif" alt="BriefReady End-to-End Product Walkthrough" width="100%" />
+</p>
+<p align="center"><em>End-to-end walkthrough: Private MongoDB Workspace ? AI Consent Gate ? Explainable Risk & Contradictions ? Multi-Turn Scope Creep Diff (v1 ? v2) ? Quote-Verified Brief ? Read-Only Client Sign-Off</em></p>
+
+
 ---
 
 ## 60-Second Judge Quick-Start (Zero Typing Required)
@@ -39,6 +45,65 @@
 * **MongoDB Atlas Persistence:** Briefs, version history, and share tokens survive server restarts and deployments.
 * **Privacy & Zero-Login Workspace Isolation:** Every browser automatically receives a cryptographic `X-Workspace-Id` so MongoDB queries strictly isolate each user?s briefs (cross-workspace access returns `404`) without requiring sign-up. Paired with an explicit pre-analysis AI consent gate, server-side API keys, single-brief deletion, and full workspace wipe.
 * **Tokenized Read-Only Client View:** `POST /api/analyses/:id/share` generates a cryptographic read-only URL (`/share/:token`) that strips private raw chat logs and internal edit history while giving clients a clean Print-to-PDF sign-off brief. Links can be regenerated or revoked anytime (`DELETE /api/analyses/:id/share`).
+
+---
+
+## Product Walkthrough & Visual Proof
+
+Click any screenshot below to view full resolution.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>1. Private MongoDB Dashboard</strong><br />
+      <sub>Live KPIs, risk/conflict badges, and green <code>DB Connected (MongoDB)</code> status with zero-login <code>X-Workspace-Id</code> isolation.</sub><br /><br />
+      <img src="assets/round3/01-dashboard.png" alt="BriefReady Dashboard with live MongoDB status" width="100%" />
+    </td>
+    <td width="50%" valign="top">
+      <strong>2. One-Click Judge Presets & AI Consent Gate</strong><br />
+      <sub>Explicit pre-analysis AI & storage disclosure enforced on both frontend and backend before Gemini runs.</sub><br /><br />
+      <img src="assets/round3/02-analyzer-consent.png" alt="Analyzer with demo presets and AI consent checkbox" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>3. Explainable Scope Risk & Side-by-Side Contradictions</strong><br />
+      <sub>Deterministic 0?100 risk breakdown paired with verbatim <code>Statement A VS Statement B</code> conflict proof.</sub><br /><br />
+      <img src="assets/round3/03-risk-contradictions.png" alt="Explainable Scope Risk breakdown and contradiction cards" width="100%" />
+    </td>
+    <td width="50%" valign="top">
+      <strong>4. Multi-Turn Reconciliation, v1 ? v2 Diff & Scope Creep</strong><br />
+      <sub>Follow-up client replies auto-resolve questions with verbatim proof while flagging unrequested additions in amber.</sub><br /><br />
+      <img src="assets/round3/04-reconcile-diff-creep.png" alt="Multi-turn reconciliation v1 to v2 diff and scope creep alert" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>5. Detailed Brief & Quote-Verified Proof</strong><br />
+      <sub>Completeness score ring and confirmed requirements verified word-for-word against the client message.</sub><br /><br />
+      <img src="assets/round3/05-detailed-brief.png" alt="Detailed Brief with completeness score and verbatim quote proof" width="100%" />
+    </td>
+    <td width="50%" valign="top">
+      <strong>6. Tokenized Read-Only Client Sign-Off Link</strong><br />
+      <sub>Standalone <code>/share/:token</code> view strips raw chat text, workspace IDs, and destructive controls.</sub><br /><br />
+      <img src="assets/round3/06-share-readonly.png" alt="Read-only client share view" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <div align="left">
+        <strong>7. Mobile Responsive Layout (390?844)</strong><br />
+        <sub>Collapsible drawer navigation and stacked cards with zero horizontal overflow.</sub><br /><br />
+      </div>
+      <img src="assets/round3/07-mobile-responsive.png" alt="Mobile responsive workspace layout" width="240" />
+    </td>
+    <td width="50%" valign="top">
+      <strong>8. Production Lighthouse Audit Proof</strong><br />
+      <sub>Verified live Render deployment achieving <strong>100/100 Accessibility</strong> and <strong>100/100 Best Practices</strong>.</sub><br /><br />
+      <img src="assets/round3/08-audit-result.jpg" alt="Lighthouse audit results showing 100 Accessibility and 100 Best Practices" width="100%" />
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -77,7 +142,7 @@ Brief-Ready/
 │   └── backend.test.js            # 11 automated node:test API, privacy & service verification checks
 ├── .github/workflows/test.yml     # Automated GitHub Actions CI pipeline
 ├── docs/testing-log.md            # Automated test results, QA matrix & usability log
-└── assets/round3/                 # High-resolution screenshots for Round 3 documentation
+└── assets/round3/                 # Demo walkthrough GIF & 8 Round 3 screenshots / Lighthouse audit proof
 ```
 
 ---
