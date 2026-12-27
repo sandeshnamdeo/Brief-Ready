@@ -6,7 +6,7 @@
 
 html, body {
   min-height: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -311,6 +311,18 @@ button:disabled {
 .stack-gap {
   margin-top: 18px;
 }
+
+/* Keep cards aligned evenly inside CSS grids */
+.form-grid-2 > .card + .card,
+.presets-grid > .card + .card,
+.stats-grid > .card + .card,
+.kpi-3 > .card + .card,
+.conflict-quotes-grid > .card + .card,
+.cols-3 > .card + .card,
+.ba-grid > .card + .card {
+  margin-top: 0;
+}
+
 
 .card-heading {
   font-size: 17px;
@@ -743,7 +755,7 @@ textarea[aria-invalid="true"] {
   color: var(--text-primary);
 }
 
-.history-open-btn span {
+.history-open-btn > span {
   display: block;
   font-size: 12px;
   color: var(--text-muted);
