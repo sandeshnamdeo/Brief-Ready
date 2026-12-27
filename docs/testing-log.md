@@ -10,7 +10,7 @@
 
 * **Test Runner:** Node.js built-in test runner (`npm test` → `node --test tests/backend.test.js`)
 * **CI Pipeline:** `.github/workflows/test.yml` (GitHub Actions on every push & PR to `main`)
-* **Result:** **10 / 10 Passed, 0 Failed**
+* **Result:** **11 / 11 Passed, 0 Failed**
   * Quote verification & automatic downgrade of hallucinated claims
   * Hybrid deterministic + semantic contradiction detection
   * Deterministic `0–100` Explainable Scope Risk calculation
@@ -18,6 +18,7 @@
   * Pre-analysis consent enforcement (`400` when `consentAccepted: false`)
   * Share link generation, read-only sanitization (stripping raw `msg`), and immediate revocation (`404`)
   * Single-brief deletion and confirmed workspace clearing
+  * Cross-workspace isolation (`X-Workspace-Id` scoping returns `404` across workspaces while `/api/share/:token` remains publicly readable without leaking `msg` or `workspaceId`)
 
 ---
 
@@ -48,6 +49,7 @@ Measured on `https://brief-ready-1-c0ur.onrender.com/` (Desktop):
 | **QA-08** | Share Link Revocation & Delete | **PASS** | `DELETE /api/analyses/:id/share` invalidated link immediately (`GET /api/share/:token` returned `404`); brief deleted cleanly. |
 | **QA-09** | Offline Network Recovery | **PASS** | Simulated DevTools Offline mode; Analyze displayed inline error banner with Retry button while preserving typed message text. |
 | **QA-10** | Mobile `375px` Responsive Flow | **PASS** | Verified sidebar drawer, Analyze, stacked Conflict cards, Reconcile diff, and Share modal at `375px` with zero horizontal overflow. |
+| **QA-11** | Private Workspace Isolation (`X-Workspace-Id`) | **PASS** | Live Render test: Workspace A created brief (`201`); Workspace B listed `0` items and received `404` on `GET`/`PATCH`/`DELETE`; public `/api/share/:token` returned `200` with zero `msg` or `workspaceId` leakage. |
 
 ---
 

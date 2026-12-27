@@ -37,7 +37,7 @@
 
 ### 3. Persistent MongoDB Workspace, Privacy Controls & Read-Only Sharing (`/share/:token`)
 * **MongoDB Atlas Persistence:** Briefs, version history, and share tokens survive server restarts and deployments.
-* **Privacy & User Control:** Explicit pre-analysis AI consent gate (enforced on both frontend and backend), server-side API keys, single-brief deletion, and full workspace wipe with accessible confirmation modals.
+* **Privacy & Zero-Login Workspace Isolation:** Every browser automatically receives a cryptographic `X-Workspace-Id` so MongoDB queries strictly isolate each user?s briefs (cross-workspace access returns `404`) without requiring sign-up. Paired with an explicit pre-analysis AI consent gate, server-side API keys, single-brief deletion, and full workspace wipe.
 * **Tokenized Read-Only Client View:** `POST /api/analyses/:id/share` generates a cryptographic read-only URL (`/share/:token`) that strips private raw chat logs and internal edit history while giving clients a clean Print-to-PDF sign-off brief. Links can be regenerated or revoked anytime (`DELETE /api/analyses/:id/share`).
 
 ---
@@ -74,7 +74,7 @@ Brief-Ready/
 │       ├── app.js                 # Main controller, routing, state & PDF/TXT export
 │       └── vendor/jspdf.umd.min.js# Self-hosted jsPDF (zero third-party tracking warnings)
 ├── tests/
-│   └── backend.test.js            # 10 automated node:test API & service verification checks
+│   └── backend.test.js            # 11 automated node:test API, privacy & service verification checks
 ├── .github/workflows/test.yml     # Automated GitHub Actions CI pipeline
 ├── docs/testing-log.md            # Automated test results, QA matrix & usability log
 └── assets/round3/                 # High-resolution screenshots for Round 3 documentation
@@ -102,7 +102,7 @@ Brief-Ready/
 
 ## Testing, Accessibility & Quality Proof
 
-* **Automated Backend Suite:** `10/10` tests passing via `npm test` (`node:test`) and verified automatically on every push via GitHub Actions CI.
+* **Automated Backend Suite:** `11/11` tests passing via `npm test` (`node:test`), including automated cross-workspace isolation verification, running on every push via GitHub Actions CI.
 * **Google Lighthouse Audit (Live Render Production):**
   * **Performance:** `99 / 100`
   * **Accessibility:** `100 / 100` (WCAG 2.1 AA contrast, skip-to-content, semantic landmarks, linked labels, modal focus traps, `aria-live` announcements, and Color + Icon + Text pairing)
@@ -125,7 +125,7 @@ Brief-Ready/
 
 ### Current Limitations
 * **Free-Tier Cold Starts:** Render's free hosting sleeps after inactivity (~30–50s first wake-up), mitigated with a 4.5s cold-start banner and 65s timeout + Retry flow.
-* **Shared Demo Workspace:** Built without mandatory user accounts so judges can test immediately without sign-up friction.
+* **Browser-Scoped Anonymous Workspaces:** Workspaces are isolated per browser via `X-Workspace-Id` so judges get private, zero-login testing immediately; cross-device syncing requires accounts (Phase 1 roadmap).
 * **Plain-Text Input Only:** Currently accepts pasted text/chat threads rather than direct PDF/DOCX/audio uploads.
 
 ### Post-Hackathon Roadmap
@@ -142,7 +142,7 @@ git clone [https://github.com/sandeshnamdeo/Brief-Ready.git](https://github.com/
 cd Brief-Ready
 npm install
 cp .env.example .env   # Add GEMINI_API_KEY and optional MONGODB_URI
-npm test               # Run all 10 automated backend tests
+npm test               # Run all 11 automated backend tests
 npm start              # Open http://localhost:3000
 ```
 
