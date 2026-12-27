@@ -1,0 +1,109 @@
+/* BriefReady Design System Tokens v3.0 — WCAG 2.1 AA Verified Palette */
+:root {
+  /* Brand Primary (Precision Cobalt + Deep Navy) */
+  --brand-50: #EFF6FF;
+  --brand-100: #DBEAFE;
+  --brand-200: #BFDBFE;
+  --brand-500: #3B82F6;
+  --brand-600: #2563EB; /* 5.17:1 contrast with #FFFFFF */
+  --brand-700: #1D4ED8; /* 6.70:1 contrast with #FFFFFF */
+  --brand-900: #14305E;
+  --brand-950: #0F2347;
+
+  /* Neutrals (Slate Scale) */
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --bg-muted: #E2E8F0;
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text-primary: #0F172A;   /* 17.4:1 on #FFFFFF */
+  --text-secondary: #334155; /* 10.6:1 on #FFFFFF */
+  --text-muted: #475569;     /* 7.58:1 on #FFFFFF */
+  --text-inverse: #FFFFFF;
+
+  /* Semantic Status: Confirmed / Low Risk / Added */
+  --status-confirmed-bg: #ECFDF5;
+  --status-confirmed-border: #A7F3D0;
+  --status-confirmed-text: #065F46;
+  --status-confirmed-accent: #059669;
+
+  /* Semantic Status: Unclear / Medium Risk / Scope Creep */
+  --status-unclear-bg: #FFFBEB;
+  --status-unclear-border: #FDE68A;
+  --status-unclear-text: #92400E;
+  --status-unclear-accent: #D97706;
+
+  /* Semantic Status: Missing / Neutral Gap */
+  --status-missing-bg: #F1F5F9;
+  --status-missing-border: #CBD5E1;
+  --status-missing-text: #334155;
+  --status-missing-accent: #64748B;
+
+  /* Semantic Status: Conflict / High Risk / Destructive */
+  --status-danger-bg: #FEF2F2;
+  --status-danger-border: #FECACA;
+  --status-danger-text: #991B1B;
+  --status-danger-accent: #DC2626;
+
+  /* Semantic Status: Info / Diff Updated */
+  --status-info-bg: #EFF6FF;
+  --status-info-border: #BFDBFE;
+  --status-info-text: #1E40AF;
+
+  /* Typography, Spacing & Elevation */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.06);
+  --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.22);
+  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 10px;
+  background: var(--brand-700);
+  color: var(--text-inverse);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 14px;
+  z-index: 1000;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 12px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
