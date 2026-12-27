@@ -54,11 +54,11 @@ Brief-Ready/
 │   ├── db/mongo.js                # MongoDB Atlas connection & fallback handling
 │   ├── models/Analysis.js         # Mongoose schema (versionHistory, shareToken, scopeRisk)
 │   └── services/
-│       ├── analysisService.js     # Gemini extraction & quote verification pipeline
-│       ├── contradictionService.js# Hybrid deterministic + semantic conflict detector
-│       ├── riskService.js         # Deterministic 0-100 Explainable Scope Risk engine
-│       ├── reconcileService.js    # Multi-turn reply reconciliation, diff & scope creep
-│       └── shareService.js        # Tokenized read-only brief sanitization
+│       ├── gemini.js              # Gemini extraction & reconciliation prompt pipeline
+│       ├── verifier.js            # Strict quote verification & hallucination downgrade
+│       ├── contradiction.js       # Hybrid deterministic + semantic conflict detector
+│       ├── riskScorer.js          # Deterministic 0-100 Explainable Scope Risk engine
+│       └── reconciler.js          # Multi-turn reply reconciliation, diff & scope creep
 ├── public/
 │   ├── share.html                 # Standalone read-only client brief & Print-to-PDF page
 │   ├── css/
