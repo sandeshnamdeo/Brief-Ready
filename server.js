@@ -163,26 +163,36 @@ function toPublicShareView(rec) {
   };
 }
 
-async function listRecords() {
+const DEFAULT_WORKSPACE_ID = 'default';
+const WORKSPACE_ID_PATTERN = /^[a-zA-Z0-9_-]{8,80}$/;
+
+function getWorkspaceId(req) {
+  const raw = String(req?.headers?.['x-workspace-id'] || '').trim();
+  return WORKSPACE_ID_PATTERN.test(raw) ? raw : DEFAULT_WORKSPACE_ID;
+}
+
+async function listRecords(workspaceId = DEFAULT_WORKSPACE_ID) {
   if (isMongoReady()) {
-    const docs = await Analysis.find({}).sort({ id: -1 }).lean();
+    const docs = await Analysis.find({ workspaceId }).sort({ id: -1 }).lean();
     return docs;
   }
-  return [...memoryStore].sort((a, b) => b.id - a.id);
+  return memoryStore
+    .filter((r) => r.workspaceId === workspaceId)
+    .sort((a, b) => b.id - a.id);
 }
 
-async function countRecords() {
+async function countRecords(workspaceId = DEFAULT_WORKSPACE_ID) {
   if (isMongoReady()) {
-    return Analysis.countDocuments({});
+    return Analysis.countDocuments({ workspaceId });
   }
-  return memoryStore.length;
+  return memoryStore.filter((r) => r.workspaceId === workspaceId).length;
 }
 
-async function findRecordById(id) {
+async function findRecordById(id, workspaceId = DEFAULT_WORKSPACE_ID) {
   if (isMongoReady()) {
-    return Analysis.findOne({ id }).lean();
+    return Analysis.findOne({ id, workspaceId }).lean();
   }
-  return memoryStore.find((r) => r.id === id) || null;
+  return memoryStore.find((r) => r.id === id && r.workspaceId === workspaceId) || null;
 }
 
 async function findRecordByShareToken(token) {
@@ -193,25 +203,32 @@ async function findRecordByShareToken(token) {
 }
 
 async function createRecord(record) {
+  const scopedRecord = {
+    ...record,
+    workspaceId: record.workspaceId || DEFAULT_WORKSPACE_ID
+  };
   if (isMongoReady()) {
-    const created = await Analysis.create(record);
+    const created = await Analysis.create(scopedRecord);
     return created.toObject();
   }
   const now = new Date();
-  const item = { ...record, createdAt: now, updatedAt: now };
+  const item = { ...scopedRecord, createdAt: now, updatedAt: now };
   memoryStore.unshift(item);
   return item;
 }
 
-async function updateRecord(id, setFields, unsetFields = null) {
+async function updateRecord(workspaceId, id, setFields, unsetFields = null) {
+  const scope = workspaceId || DEFAULT_WORKSPACE_ID;
   if (isMongoReady()) {
     const updateOp = { $set: setFields };
     if (unsetFields && Object.keys(unsetFields).length > 0) {
       updateOp.$unset = unsetFields;
     }
-    return Analysis.findOneAndUpdate({ id }, updateOp, { returnDocument: 'after' }).lean();
+    return Analysis.findOneAndUpdate({ id, workspaceId: scope }, updateOp, {
+      returnDocument: 'after'
+    }).lean();
   }
-  const idx = memoryStore.findIndex((r) => r.id === id);
+  const idx = memoryStore.findIndex((r) => r.id === id && r.workspaceId === scope);
   if (idx === -1) return null;
   const updated = { ...memoryStore[idx], ...setFields, updatedAt: new Date() };
   if (unsetFields) {
@@ -223,24 +240,24 @@ async function updateRecord(id, setFields, unsetFields = null) {
   return updated;
 }
 
-async function deleteRecordById(id) {
+async function deleteRecordById(id, workspaceId = DEFAULT_WORKSPACE_ID) {
   if (isMongoReady()) {
-    const res = await Analysis.deleteOne({ id });
+    const res = await Analysis.deleteOne({ id, workspaceId });
     return res.deletedCount > 0;
   }
   const prevLen = memoryStore.length;
-  memoryStore = memoryStore.filter((r) => r.id !== id);
+  memoryStore = memoryStore.filter((r) => !(r.id === id && r.workspaceId === workspaceId));
   return memoryStore.length < prevLen;
 }
 
-async function deleteAllRecords() {
+async function deleteAllRecords(workspaceId = DEFAULT_WORKSPACE_ID) {
   if (isMongoReady()) {
-    const res = await Analysis.deleteMany({});
+    const res = await Analysis.deleteMany({ workspaceId });
     return res.deletedCount || 0;
   }
-  const count = memoryStore.length;
-  memoryStore = [];
-  return count;
+  const prevLen = memoryStore.length;
+  memoryStore = memoryStore.filter((r) => r.workspaceId !== workspaceId);
+  return prevLen - memoryStore.length;
 }
 
 function appendHistory(history, snapshot) {
@@ -302,7 +319,7 @@ app.get('/api/health', (req, res) => {
 // GET all analyses
 app.get('/api/analyses', async (req, res) => {
   try {
-    const items = await listRecords();
+    const items = await listRecords(getWorkspaceId(req));
     res.json({ items: items.map(toResponse) });
   } catch (err) {
     sendError(res, err);
@@ -352,6 +369,7 @@ app.post('/api/analyses', aiLimiter, async (req, res) => {
 
     const id = generateId();
     const record = await createRecord({
+      workspaceId: getWorkspaceId(req),
       id,
       title: safeTitle,
       cat: safeCat,
@@ -395,7 +413,7 @@ app.post('/api/analyses/import', async (req, res) => {
       });
     }
 
-    const existingCount = await countRecords();
+    const existingCount = await countRecords(getWorkspaceId(req));
     if (existingCount > 0) {
       return res.status(409).json({
         error: { message: 'Store is not empty, import skipped', code: 'STORE_NOT_EMPTY' }
@@ -413,6 +431,7 @@ app.post('/api/analyses/import', async (req, res) => {
       data.scopeRisk = computeScopeRisk(data);
 
       const rec = await createRecord({
+      workspaceId: getWorkspaceId(req),
         id: parseId(it?.id) || generateId(),
         title: sanitizeTitle(it?.title),
         cat: safeCat,
@@ -452,7 +471,7 @@ app.get('/api/analyses/:id', async (req, res) => {
     if (!id) {
       return res.status(400).json({ error: { message: 'Invalid analysis ID.', code: 'INVALID_ID' } });
     }
-    const rec = await findRecordById(id);
+    const rec = await findRecordById(id, getWorkspaceId(req));
     if (!rec) {
       return res.status(404).json({ error: { message: 'Analysis not found.', code: 'NOT_FOUND' } });
     }
@@ -469,7 +488,7 @@ app.patch('/api/analyses/:id', async (req, res) => {
     if (!id) {
       return res.status(400).json({ error: { message: 'Invalid analysis ID.', code: 'INVALID_ID' } });
     }
-    const rec = await findRecordById(id);
+    const rec = await findRecordById(id, getWorkspaceId(req));
     if (!rec) {
       return res.status(404).json({ error: { message: 'Analysis not found.', code: 'NOT_FOUND' } });
     }
@@ -502,7 +521,7 @@ app.patch('/api/analyses/:id', async (req, res) => {
       data: normalizedNext
     });
 
-    const updated = await updateRecord(id, {
+    const updated = await updateRecord(getWorkspaceId(req), id, {
       ...(typeof title === 'string' && title.trim() ? { title: sanitizeTitle(title) } : {}),
       version: nextVersion,
       data: normalizedNext,
@@ -522,7 +541,7 @@ app.delete('/api/analyses/:id', async (req, res) => {
     if (!id) {
       return res.status(400).json({ error: { message: 'Invalid analysis ID.', code: 'INVALID_ID' } });
     }
-    const deleted = await deleteRecordById(id);
+    const deleted = await deleteRecordById(id, getWorkspaceId(req));
     if (!deleted) {
       return res.status(404).json({ error: { message: 'Analysis not found.', code: 'NOT_FOUND' } });
     }
@@ -544,7 +563,7 @@ app.delete('/api/analyses', async (req, res) => {
         }
       });
     }
-    const deletedCount = await deleteAllRecords();
+    const deletedCount = await deleteAllRecords(getWorkspaceId(req));
     res.json({ deleted: true, deletedCount });
   } catch (err) {
     sendError(res, err);
@@ -558,7 +577,7 @@ app.post('/api/analyses/:id/reconcile', aiLimiter, async (req, res) => {
     if (!id) {
       return res.status(400).json({ error: { message: 'Invalid analysis ID.', code: 'INVALID_ID' } });
     }
-    const rec = await findRecordById(id);
+    const rec = await findRecordById(id, getWorkspaceId(req));
     if (!rec) {
       return res.status(404).json({ error: { message: 'Analysis not found.', code: 'NOT_FOUND' } });
     }
@@ -604,7 +623,7 @@ app.post('/api/analyses/:id/reconcile', aiLimiter, async (req, res) => {
       data: reconciledData
     });
 
-    const updated = await updateRecord(id, {
+    const updated = await updateRecord(getWorkspaceId(req), id, {
       version: nextVersion,
       data: reconciledData,
       versionHistory: nextHistory
@@ -623,7 +642,7 @@ app.post('/api/analyses/:id/share', async (req, res) => {
     if (!id) {
       return res.status(400).json({ error: { message: 'Invalid analysis ID.', code: 'INVALID_ID' } });
     }
-    const rec = await findRecordById(id);
+    const rec = await findRecordById(id, getWorkspaceId(req));
     if (!rec) {
       return res.status(404).json({ error: { message: 'Analysis not found.', code: 'NOT_FOUND' } });
     }
@@ -635,7 +654,7 @@ app.post('/api/analyses/:id/share', async (req, res) => {
     if (!shareToken || regenerate) {
       shareToken = crypto.randomBytes(16).toString('hex');
       shareCreatedAt = new Date();
-      await updateRecord(id, { shareToken, shareCreatedAt });
+      await updateRecord(getWorkspaceId(req), id, { shareToken, shareCreatedAt });
     }
 
     const origin = `${req.protocol}://${req.get('host')}`;
@@ -657,12 +676,12 @@ app.delete('/api/analyses/:id/share', async (req, res) => {
     if (!id) {
       return res.status(400).json({ error: { message: 'Invalid analysis ID.', code: 'INVALID_ID' } });
     }
-    const rec = await findRecordById(id);
+    const rec = await findRecordById(id, getWorkspaceId(req));
     if (!rec) {
       return res.status(404).json({ error: { message: 'Analysis not found.', code: 'NOT_FOUND' } });
     }
 
-    await updateRecord(id, {}, { shareToken: 1, shareCreatedAt: 1 });
+    await updateRecord(getWorkspaceId(req), id, {}, { shareToken: 1, shareCreatedAt: 1 });
     res.json({ revoked: true, id });
   } catch (err) {
     sendError(res, err);

@@ -19,6 +19,14 @@ const VersionSnapshotSchema = new mongoose.Schema(
 const AnalysisSchema = new mongoose.Schema(
   {
     id: { type: Number, required: true, unique: true, index: true },
+    workspaceId: {
+      type: String,
+      required: true,
+      default: 'default',
+      trim: true,
+      maxlength: 80,
+      index: true
+    },
     title: { type: String, required: true, trim: true, maxlength: 160 },
     cat: { type: String, required: true, default: 'Other' },
     msg: { type: String, required: true, maxlength: 12000 },
@@ -35,6 +43,7 @@ const AnalysisSchema = new mongoose.Schema(
   }
 );
 
+AnalysisSchema.index({ workspaceId: 1, createdAt: -1 });
 AnalysisSchema.index(
   { shareToken: 1 },
   {

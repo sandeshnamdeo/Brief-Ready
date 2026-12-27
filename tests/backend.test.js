@@ -292,4 +292,84 @@ describe('Express API Integration (Offline In-Memory Mode)', () => {
     const delBody = await confirmedDel.json();
     assert.equal(delBody.deletedCount, 1);
   });
+
+  it('isolates briefs per X-Workspace-Id while keeping public share links readable', async () => {
+    resetMemoryStore();
+    const wsA = 'ws_alpha_test_1001';
+    const wsB = 'ws_beta_test_2002';
+
+    // 1. Workspace A imports a private brief
+    const impRes = await fetch(`${baseUrl}/api/analyses/import`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Workspace-Id': wsA },
+      body: JSON.stringify({
+        items: [
+          {
+            id: 2001,
+            title: 'Private Alpha Brief',
+            cat: 'Website Development',
+            msg: 'Need a 4-page website for ?35,000.',
+            data: {
+              summary: '4-page website brief',
+              extraction: { projectType: 'Website', budget: '?35,000' }
+            }
+          }
+        ]
+      })
+    });
+    assert.equal(impRes.status, 200);
+
+    // 2. Workspace B sees 0 briefs and gets 404 on GET, PATCH, DELETE
+    const listB = await fetch(`${baseUrl}/api/analyses`, {
+      headers: { 'X-Workspace-Id': wsB }
+    }).then((r) => r.json());
+    assert.equal(listB.items.length, 0);
+
+    assert.equal(
+      (await fetch(`${baseUrl}/api/analyses/2001`, { headers: { 'X-Workspace-Id': wsB } })).status,
+      404
+    );
+    assert.equal(
+      (await fetch(`${baseUrl}/api/analyses/2001`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'X-Workspace-Id': wsB },
+        body: JSON.stringify({ title: 'Hijacked' })
+      })).status,
+      404
+    );
+    assert.equal(
+      (await fetch(`${baseUrl}/api/analyses/2001`, {
+        method: 'DELETE',
+        headers: { 'X-Workspace-Id': wsB }
+      })).status,
+      404
+    );
+
+    // 3. Workspace B clearing its own workspace does not touch Workspace A
+    const clearB = await fetch(`${baseUrl}/api/analyses?confirm=true`, {
+      method: 'DELETE',
+      headers: { 'X-Workspace-Id': wsB }
+    }).then((r) => r.json());
+    assert.equal(clearB.deletedCount, 0);
+
+    const listA = await fetch(`${baseUrl}/api/analyses`, {
+      headers: { 'X-Workspace-Id': wsA }
+    }).then((r) => r.json());
+    assert.equal(listA.items.length, 1);
+
+    // 4. Share token created by Workspace A is readable by anyone without leaking workspaceId or msg
+    const shareRes = await fetch(`${baseUrl}/api/analyses/2001/share`, {
+      method: 'POST',
+      headers: { 'X-Workspace-Id': wsA }
+    });
+    assert.equal(shareRes.status, 201);
+    const { shareToken } = await shareRes.json();
+
+    const pubRes = await fetch(`${baseUrl}/api/share/${shareToken}`);
+    assert.equal(pubRes.status, 200);
+    const pub = await pubRes.json();
+    assert.equal(pub.title, 'Private Alpha Brief');
+    assert.equal(pub.msg, undefined);
+    assert.equal(pub.workspaceId, undefined);
+  });
 });

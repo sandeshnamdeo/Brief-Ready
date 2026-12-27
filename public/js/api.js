@@ -1,6 +1,31 @@
-// public/js/api.js — Centralized fetch wrapper with Render cold-start hint & timeout
+// public/js/api.js — Centralized fetch wrapper with private workspace isolation, cold-start hint & timeout
 const API_TIMEOUT_MS = 65000;
 const COLD_START_HINT_MS = 4500;
+const WORKSPACE_STORAGE_KEY = 'briefready_workspace_id';
+const WORKSPACE_ID_PATTERN = /^[a-zA-Z0-9_-]{8,80}$/;
+
+let fallbackWorkspaceId = null;
+
+function generateWorkspaceId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `ws_${crypto.randomUUID()}`;
+  }
+  return `ws_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+}
+
+export function getWorkspaceId() {
+  try {
+    let id = window.localStorage.getItem(WORKSPACE_STORAGE_KEY);
+    if (!id || !WORKSPACE_ID_PATTERN.test(id)) {
+      id = generateWorkspaceId();
+      window.localStorage.setItem(WORKSPACE_STORAGE_KEY, id);
+    }
+    return id;
+  } catch {
+    if (!fallbackWorkspaceId) fallbackWorkspaceId = generateWorkspaceId();
+    return fallbackWorkspaceId;
+  }
+}
 
 export async function apiRequest(url, options = {}, { onSlowServer } = {}) {
   const controller = new AbortController();
@@ -18,6 +43,7 @@ export async function apiRequest(url, options = {}, { onSlowServer } = {}) {
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
+        'X-Workspace-Id': getWorkspaceId(),
         ...(options.headers || {})
       }
     });
