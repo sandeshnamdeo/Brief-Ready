@@ -1,4 +1,4 @@
-// public/js/app.js — Main BriefReady Round 3 frontend controller
+// public/js/app.js -- Main BriefReady Round 3 frontend controller
 import { BriefAPI } from './api.js';
 import { DEMO_PRESETS } from './presets.js';
 import {
@@ -16,15 +16,65 @@ import {
 import { renderRiskAndConflicts } from './ui-risk.js';
 import { renderScopeCreepBanner, renderReconcilePanel } from './ui-reconcile.js';
 import { openDeleteBriefModal, openClearWorkspaceModal, openShareModal } from './ui-modals.js';
+import { openAnalyzeScanner } from './ui-scanner.js';
 
 const MAX_MESSAGE_CHARS = 12000;
+
+const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const ICON_DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>';
+
+const HERO_STAGES = [
+  {
+    title: 'Client WhatsApp / Email Thread',
+    badgeClass: 'info',
+    badgeIcon: '\u25CF',
+    badgeText: 'Source Input',
+    body: `<div class="hero-stage-quote mono">\u201CNeed a clean <strong>3-page</strong> website for <strong>\u20B925,000</strong> ASAP... before next Friday make sure <strong>all 5 pages</strong> are live, or stretch to <strong>\u20B940,000</strong>.\u201D</div>`,
+    pills: [
+      { cls: 'info', text: 'Consent Gated' },
+      { cls: 'unclear', text: 'Hinglish & INR Ready' }
+    ]
+  },
+  {
+    title: 'Explainable Scope Risk & Conflicts',
+    badgeClass: 'danger',
+    badgeIcon: '\u2715',
+    badgeText: 'High Risk (77/100)',
+    body: `
+      <div class="hero-stage-bar" aria-hidden="true">
+        <div class="hero-stage-bar-fill progress-fill--danger" style="width:77%"></div>
+      </div>
+      <div class="hero-stage-quote"><strong>3 Verbatim Contradictions:</strong> Page count (3 vs 5), Budget (\u20B925k vs \u20B940k), and Timeline (Next Friday vs End of Month).</div>
+    `,
+    pills: [
+      { cls: 'danger', text: '3 Conflicts Caught' },
+      { cls: 'confirmed', text: '100% Quote Verified' }
+    ]
+  },
+  {
+    title: 'Multi-Turn v1 \u2192 v2 Diff & Client Share',
+    badgeClass: 'creep',
+    badgeIcon: '\u25B2',
+    badgeText: '2 Scope Creep Alerts',
+    body: `<div class="hero-stage-quote"><strong>Unquoted extras isolated:</strong> Razorpay payment gateway + full client invoice login dashboard flagged before kickoff.</div>`,
+    pills: [
+      { cls: 'confirmed', text: 'Auto-Resolved Qs' },
+      { cls: 'info', text: 'Read-Only /share/:token' }
+    ]
+  }
+];
 
 const state = {
   items: [],
   activeAnalysis: null,
   lastDiff: null,
-  view: 'dashboard'
+  view: 'dashboard',
+  isLoadingHistory: true,
+  heroStage: 0
 };
+
+let loadPresetById = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -43,7 +93,102 @@ function setSidebarOpen(open) {
   const toggle = $('menu-toggle-btn');
   sb.classList.toggle('is-open', open);
   bd.classList.toggle('is-open', open);
+  document.body.classList.toggle('drawer-open', open);
   toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function renderLoadingSkeleton(container, rows = 3, slowHint = false) {
+  if (!container) return;
+  const itemsHtml = Array.from({ length: rows })
+    .map(
+      (_, i) => `
+      <div class="skeleton-row" aria-hidden="true">
+        <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px">
+          <div class="skeleton-line" style="width:${i === 0 ? 58 : i === 1 ? 46 : 52}%"></div>
+          <div class="skeleton-line" style="width:${i === 0 ? 34 : 28}%;height:11px"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="skeleton-pill"></div>
+          <div class="skeleton-pill" style="width:64px"></div>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+
+  container.innerHTML = `
+    <div class="skeleton-stack" role="status" aria-live="polite">
+      <span class="sr-only">Loading saved project briefs...</span>
+      ${
+        slowHint
+          ? `<div class="inline-alert inline-alert--info" style="margin-top:0;margin-bottom:4px">Waking up BriefReady server on free hosting — loading your private MongoDB workspace...</div>`
+          : ''
+      }
+      ${itemsHtml}
+    </div>
+  `;
+}
+
+function initHeroPreview() {
+  const preview = $('hero-preview');
+  const body = $('hero-preview-body');
+  if (!preview || !body) return;
+
+  const tabs = Array.from(preview.querySelectorAll('[data-hero-stage]'));
+  let paused = false;
+
+  function renderStage(idx) {
+    state.heroStage = idx;
+    const stage = HERO_STAGES[idx] || HERO_STAGES[0];
+    tabs.forEach((t, i) => {
+      const active = i === idx;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    body.innerHTML = `
+      <div class="hero-stage-card">
+        <div class="hero-stage-top">
+          <span class="hero-stage-title">${escapeHtml(stage.title)}</span>
+          <span class="badge badge-${escapeHtml(stage.badgeClass)}"><span aria-hidden="true">${stage.badgeIcon}</span><span>${escapeHtml(stage.badgeText)}</span></span>
+        </div>
+        ${stage.body}
+        <div class="hero-stage-meta">
+          ${stage.pills
+            .map((p) => `<span class="badge badge-${escapeHtml(p.cls)}">${escapeHtml(p.text)}</span>`)
+            .join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      paused = true;
+      renderStage(Number(tab.getAttribute('data-hero-stage')) || 0);
+    });
+  });
+
+  preview.addEventListener('mouseenter', () => {
+    paused = true;
+  });
+  preview.addEventListener('mouseleave', () => {
+    paused = false;
+  });
+  preview.addEventListener('focusin', () => {
+    paused = true;
+  });
+
+  renderStage(0);
+
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduced) {
+    setInterval(() => {
+      if (!paused && state.view === 'dashboard') {
+        renderStage((state.heroStage + 1) % HERO_STAGES.length);
+      }
+    }, 5200);
+  }
 }
 
 async function checkHealth() {
@@ -60,7 +205,20 @@ async function checkHealth() {
   }
 }
 
-async function loadHistory() {
+async function loadHistory({ showSkeleton = false } = {}) {
+  let slowTimer = null;
+  if (showSkeleton) {
+    state.isLoadingHistory = true;
+    renderLoadingSkeleton($('recent-list'), 3, false);
+    renderLoadingSkeleton($('all-history-list'), 3, false);
+    slowTimer = setTimeout(() => {
+      if (state.isLoadingHistory) {
+        renderLoadingSkeleton($('recent-list'), 3, true);
+        renderLoadingSkeleton($('all-history-list'), 3, true);
+      }
+    }, 3500);
+  }
+
   try {
     const res = await BriefAPI.list();
     let items = Array.isArray(res?.items) ? res.items : [];
@@ -80,6 +238,9 @@ async function loadHistory() {
     }
   } catch (err) {
     showToast(err.message, 'danger');
+  } finally {
+    if (slowTimer) clearTimeout(slowTimer);
+    state.isLoadingHistory = false;
   }
 
   renderDashboard();
@@ -113,8 +274,8 @@ function setView(viewName) {
 
   setSidebarOpen(false);
 
-  if (viewName === 'dashboard') renderDashboard();
-  if (viewName === 'history') renderHistoryView();
+  if (viewName === 'dashboard' && !state.isLoadingHistory) renderDashboard();
+  if (viewName === 'history' && !state.isLoadingHistory) renderHistoryView();
   if (showBriefChrome) renderActiveBrief();
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -137,11 +298,34 @@ function renderHistoryRows(container, list, showEmptyCta = true) {
   if (!list.length) {
     container.innerHTML = `
       <div class="empty-state">
-        <h3>No project briefs saved yet</h3>
-        <p>Load one of the 3 curated judge demo presets or paste a real client message to get started.</p>
-        ${showEmptyCta ? `<button type="button" class="btn btn-primary" data-goto-analyzer>Analyze New Client Request</button>` : ''}
+        <div class="empty-state-icon">${ICON_DOC}</div>
+        <h3>Your private workspace is ready</h3>
+        <p>Start with a curated 1-click judge demo preset or paste any raw client chat to see quote-verified specs, risk math, and v1 \u2192 v2 reconciliation.</p>
+        <div class="empty-steps">
+          <div class="empty-step"><strong>1. Load Preset 1</strong>Test a real conflicting website brief with zero typing.</div>
+          <div class="empty-step"><strong>2. Inspect Risk & Proof</strong>Review 0\u2013100 deterministic risk and verbatim conflicts.</div>
+          <div class="empty-step"><strong>3. Reconcile & Share</strong>Catch scope creep in v2 and open a read-only link.</div>
+        </div>
+        ${
+          showEmptyCta
+            ? `<div class="acts" style="justify-content:center">
+                 <button type="button" class="btn btn-primary" data-quick-demo>Load Preset 1 Demo \u2197</button>
+                 <button type="button" class="btn btn-secondary" data-goto-analyzer>Paste Custom Message</button>
+               </div>`
+            : ''
+        }
       </div>
     `;
+    const quickBtn = container.querySelector('[data-quick-demo]');
+    if (quickBtn) {
+      quickBtn.addEventListener('click', () => {
+        if (loadPresetById && DEMO_PRESETS.length) {
+          loadPresetById(DEMO_PRESETS[0].id, { openAnalyzer: true });
+        } else {
+          setView('analyzer');
+        }
+      });
+    }
     const btn = container.querySelector('[data-goto-analyzer]');
     if (btn) btn.addEventListener('click', () => setView('analyzer'));
     return;
@@ -159,7 +343,7 @@ function renderHistoryRows(container, list, showEmptyCta = true) {
         <div class="history-row">
           <button type="button" class="history-open-btn" data-open-id="${escapeHtml(h.id)}">
             <strong>${escapeHtml(h.title || 'Untitled Brief')}</strong>
-            <span>${escapeHtml(h.cat || 'Other')} · <span class="mono">v${escapeHtml(h.version || 1)}</span> · ${escapeHtml(formatShortDate(h.updatedAt || h.id))}</span>
+            <span>${escapeHtml(h.cat || 'Other')} \u00B7 <span class="mono">v${escapeHtml(h.version || 1)}</span> \u00B7 ${escapeHtml(formatShortDate(h.updatedAt || h.id))}</span>
           </button>
           <div class="history-meta">
             ${
@@ -169,12 +353,12 @@ function renderHistoryRows(container, list, showEmptyCta = true) {
             }
             ${
               conflicts
-                ? `<span class="badge badge-danger"><span aria-hidden="true">✕</span><span>${conflicts} Conflict${conflicts === 1 ? '' : 's'}</span></span>`
+                ? `<span class="badge badge-danger"><span aria-hidden="true">\u2715</span><span>${conflicts} Conflict${conflicts === 1 ? '' : 's'}</span></span>`
                 : ''
             }
             <span class="badge badge-info mono">${comp.pct}%</span>
             <span class="badge ${openGaps ? 'badge-unclear' : 'badge-confirmed'}">
-              <span aria-hidden="true">${openGaps ? '⚠' : '✓'}</span>
+              <span aria-hidden="true">${openGaps ? '\u26A0' : '\u2713'}</span>
               <span>${openGaps ? 'Needs Clarification' : 'Ready'}</span>
             </span>
             <button
@@ -185,7 +369,7 @@ function renderHistoryRows(container, list, showEmptyCta = true) {
               aria-label="Delete brief: ${escapeHtml(h.title || 'Untitled Brief')}"
               title="Delete brief"
             >
-              <span aria-hidden="true">🗑</span>
+              ${ICON_TRASH}
             </button>
           </div>
         </div>
@@ -217,7 +401,7 @@ function renderDashboard() {
   ).length;
   const avgComp = items.length
     ? Math.round(items.reduce((acc, x) => acc + computeCompleteness(x.data).pct, 0) / items.length) + '%'
-    : '—';
+    : '\u2014';
 
   $('stat-total').textContent = String(items.length);
   $('stat-clarify').textContent = String(needClar);
@@ -257,20 +441,6 @@ function initAnalyzer() {
     `
   ).join('');
 
-  presetsEl.querySelectorAll('[data-preset-id]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const preset = DEMO_PRESETS.find((p) => p.id === btn.getAttribute('data-preset-id'));
-      if (!preset) return;
-      $('input-title').value = preset.title;
-      $('input-category').value = preset.category;
-      $('input-message').value = preset.message;
-      renderTemplateChips();
-      updateMessageCounter();
-      $('analyzer-status').innerHTML = '';
-      showToast(`Loaded "${preset.label}" — tick AI Consent & click Analyze`, 'info');
-    });
-  });
-
   const catEl = $('input-category');
   const msgEl = $('input-message');
   const consentEl = $('ai-consent-checkbox');
@@ -295,6 +465,28 @@ function initAnalyzer() {
   function syncConsentGate() {
     submitBtn.disabled = !consentEl.checked;
   }
+
+  loadPresetById = (presetId, { openAnalyzer = false } = {}) => {
+    const preset = DEMO_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return;
+    $('input-title').value = preset.title;
+    catEl.value = preset.category;
+    msgEl.value = preset.message;
+    presetsEl.querySelectorAll('[data-preset-id]').forEach((b) => {
+      b.classList.toggle('is-selected', b.getAttribute('data-preset-id') === preset.id);
+    });
+    renderTemplateChips();
+    updateMessageCounter();
+    $('analyzer-status').innerHTML = '';
+    if (openAnalyzer) setView('analyzer');
+    showToast(`Loaded "${preset.label}" \u2014 tick AI Consent & click Analyze`, 'info');
+  };
+
+  presetsEl.querySelectorAll('[data-preset-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      loadPresetById(btn.getAttribute('data-preset-id'));
+    });
+  });
 
   catEl.addEventListener('change', renderTemplateChips);
   msgEl.addEventListener('input', updateMessageCounter);
@@ -331,7 +523,13 @@ function initAnalyzer() {
 
     msgEl.setAttribute('aria-invalid', 'false');
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Analyzing with Gemini...';
+    submitBtn.textContent = 'Analyzing & Verifying Quotes...';
+
+    const scanner = openAnalyzeScanner({
+      title: $('input-title').value.trim(),
+      category: catEl.value,
+      message
+    });
 
     try {
       const record = await BriefAPI.create(
@@ -343,21 +541,18 @@ function initAnalyzer() {
         },
         {
           onSlowServer: () => {
-            statusBox.innerHTML = `
-              <div class="inline-alert inline-alert--info" role="status">
-                Waking up BriefReady server — first load takes ~30–50s on free hosting. Your message is safe...
-              </div>
-            `;
+            scanner.setColdStart();
           }
         }
       );
 
       state.activeAnalysis = record;
       state.lastDiff = null;
-      await loadHistory();
+      await Promise.all([loadHistory(), scanner.complete()]);
       showToast('Brief analyzed, verified & saved to MongoDB', 'confirmed');
       setView('overview');
     } catch (err) {
+      scanner.close();
       statusBox.innerHTML = `
         <div class="inline-alert inline-alert--danger" role="alert">
           <span>${escapeHtml(err.message)}</span>
@@ -367,7 +562,8 @@ function initAnalyzer() {
       const retry = statusBox.querySelector('#analyze-retry-btn');
       if (retry) retry.addEventListener('click', runAnalyze);
     } finally {
-      submitBtn.textContent = 'Analyze Client Request ↗';
+      scanner.close();
+      submitBtn.textContent = 'Analyze Client Request \u2197';
       syncConsentGate();
     }
   }
@@ -402,7 +598,7 @@ function renderActiveBrief() {
   const openCount = d.unclear.length + d.missing.length + d.contradictions.length;
   const topPill = $('topbar-status-pill');
   topPill.className = `badge ${openCount ? 'badge-unclear' : 'badge-confirmed'}`;
-  topPill.innerHTML = `<span aria-hidden="true">${openCount ? '⚠' : '✓'}</span><span>${openCount ? 'Needs Clarification' : 'Brief Ready'}</span>`;
+  topPill.innerHTML = `<span aria-hidden="true">${openCount ? '\u26A0' : '\u2713'}</span><span>${openCount ? 'Needs Clarification' : 'Brief Ready'}</span>`;
 
   // Active brief header
   $('brief-context-title').textContent = analysis.title || 'Untitled Project Brief';
@@ -427,15 +623,15 @@ function renderActiveBrief() {
   $('quote-verify-container').innerHTML =
     (totalClaims
       ? `<div class="card status-banner status-banner--confirmed">
-           <span class="badge badge-confirmed"><span aria-hidden="true">✓</span><span>Quote Verification</span></span>
-           <p><strong>${d.confirmed.length} of ${totalClaims}</strong> AI-confirmed claims matched the client’s exact verbatim wording.</p>
+           <span class="badge badge-confirmed"><span aria-hidden="true">\u2713</span><span>Quote Verification</span></span>
+           <p><strong>${d.confirmed.length} of ${totalClaims}</strong> AI-confirmed claims matched the client\u2019s exact verbatim wording.</p>
          </div>`
       : '') +
     d.alerts
       .map(
         (a) => `
       <div class="card downgrade-card stack-gap">
-        <span class="badge badge-unverified"><span aria-hidden="true">⊘</span><span>Unverified Claim · Auto-Downgraded</span></span>
+        <span class="badge badge-unverified"><span aria-hidden="true">\u2298</span><span>Unverified Claim \u00B7 Auto-Downgraded</span></span>
         <p style="margin-top:8px"><strong>Claim:</strong> ${escapeHtml(a.item)}</p>
         <p class="sub-inline">Could not be matched verbatim to the client message; automatically moved to Unclear for human review.</p>
       </div>
@@ -497,17 +693,17 @@ function renderCompletenessCard(d) {
       </div>
       <div style="flex:1;min-width:220px">
         <h2 class="card-heading">Brief Completeness Score</h2>
-        <p class="sub-inline">${pct}% complete — ${filled} of ${total} structured fields populated.</p>
+        <p class="sub-inline">${pct}% complete \u2014 ${filled} of ${total} structured fields populated.</p>
         <div class="chips" style="margin-top:10px">
           ${
             missing.length
               ? missing
                   .map(
                     (m) =>
-                      `<span class="badge badge-missing"><span aria-hidden="true">○</span><span>${escapeHtml(m.cleanLabel || m.label)}</span></span>`
+                      `<span class="badge badge-missing"><span aria-hidden="true">\u25CB</span><span>${escapeHtml(m.cleanLabel || m.label)}</span></span>`
                   )
                   .join('')
-              : `<span class="badge badge-confirmed"><span aria-hidden="true">✓</span><span>All structured fields completed</span></span>`
+              : `<span class="badge badge-confirmed"><span aria-hidden="true">\u2713</span><span>All structured fields completed</span></span>`
           }
         </div>
       </div>
@@ -522,8 +718,8 @@ function renderRequirementColumns(d) {
         (c) => `
       <div class="req-item req-item--confirmed">
         <div><strong>${escapeHtml(c.item)}</strong></div>
-        <span class="req-quote mono">“${escapeHtml(c.evidence)}”</span>
-        <div style="margin-top:6px"><span class="badge badge-confirmed"><span aria-hidden="true">✓</span><span>Quote Verified</span></span></div>
+        <span class="req-quote mono">\u201C${escapeHtml(c.evidence)}\u201D</span>
+        <div style="margin-top:6px"><span class="badge badge-confirmed"><span aria-hidden="true">\u2713</span><span>Quote Verified</span></span></div>
       </div>
     `
       )
@@ -539,8 +735,8 @@ function renderRequirementColumns(d) {
         <div style="margin-top:6px">
           ${
             u.flag
-              ? `<span class="badge badge-unverified" title="AI claim did not match client message verbatim"><span aria-hidden="true">⊘</span><span>Unverified Claim</span></span>`
-              : `<span class="badge badge-unclear"><span aria-hidden="true">⚠</span><span>Unclear</span></span>`
+              ? `<span class="badge badge-unverified" title="AI claim did not match client message verbatim"><span aria-hidden="true">\u2298</span><span>Unverified Claim</span></span>`
+              : `<span class="badge badge-unclear"><span aria-hidden="true">\u26A0</span><span>Unclear</span></span>`
           }
         </div>
       </div>
@@ -553,7 +749,7 @@ function renderRequirementColumns(d) {
       .map(
         (m) => `
       <div class="req-item req-item--missing">
-        <span class="badge badge-missing" style="margin-bottom:5px"><span aria-hidden="true">○</span><span>Not Specified</span></span>
+        <span class="badge badge-missing" style="margin-bottom:5px"><span aria-hidden="true">\u25CB</span><span>Not Specified</span></span>
         <div>${escapeHtml(m.item)}</div>
       </div>
     `
@@ -612,15 +808,15 @@ function renderBeforeAfter(rawMsg, d) {
   $('before-after-container').innerHTML = `
     <div class="ba-grid">
       <div>
-        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-muted);margin-bottom:8px">Before · Original Client Message</h3>
+        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-muted);margin-bottom:8px">Before \u00B7 Original Client Message</h3>
         <div class="raw-box">${highlighted || '<span class="muted-note">No message stored.</span>'}</div>
         <p class="sub-inline" style="font-size:12px">Green highlights mark exact verbatim phrases verified as confirmed requirements.</p>
       </div>
       <div>
-        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-muted);margin-bottom:8px">After · Structured Specification</h3>
-        ${filled.map((f) => `<div class="after-row after-row--confirmed"><strong>✓ ${escapeHtml(f.label)}:</strong> ${escapeHtml(f.value)}</div>`).join('')}
-        ${d.unclear.map((u) => `<div class="after-row after-row--unclear"><strong>⚠ Needs Detail:</strong> ${escapeHtml(u.item)}</div>`).join('')}
-        ${missing.map((m) => `<div class="after-row after-row--missing"><strong>○ ${escapeHtml(m.cleanLabel || m.label)}:</strong> Not Specified</div>`).join('')}
+        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-muted);margin-bottom:8px">After \u00B7 Structured Specification</h3>
+        ${filled.map((f) => `<div class="after-row after-row--confirmed"><strong>\u2713 ${escapeHtml(f.label)}:</strong> ${escapeHtml(f.value)}</div>`).join('')}
+        ${d.unclear.map((u) => `<div class="after-row after-row--unclear"><strong>\u26A0 Needs Detail:</strong> ${escapeHtml(u.item)}</div>`).join('')}
+        ${missing.map((m) => `<div class="after-row after-row--missing"><strong>\u25CB ${escapeHtml(m.cleanLabel || m.label)}:</strong> Not Specified</div>`).join('')}
       </div>
     </div>
   `;
@@ -636,9 +832,9 @@ function renderQuestions(d) {
     <div style="margin:12px 0">
       <div class="acts" style="gap:8px;margin-bottom:8px">
         <strong style="font-size:13px">Client Approval Tracker:</strong>
-        <span class="badge badge-unclear"><span aria-hidden="true">⚠</span><span>${countStatus('Pending')} Pending</span></span>
-        <span class="badge badge-confirmed"><span aria-hidden="true">✓</span><span>${countStatus('Confirmed')} Confirmed</span></span>
-        <span class="badge badge-danger"><span aria-hidden="true">✕</span><span>${countStatus('Rejected')} Rejected</span></span>
+        <span class="badge badge-unclear"><span aria-hidden="true">\u26A0</span><span>${countStatus('Pending')} Pending</span></span>
+        <span class="badge badge-confirmed"><span aria-hidden="true">\u2713</span><span>${countStatus('Confirmed')} Confirmed</span></span>
+        <span class="badge badge-danger"><span aria-hidden="true">\u2715</span><span>${countStatus('Rejected')} Rejected</span></span>
       </div>
       <div class="progress-track" role="progressbar" aria-label="Clarification approval progress" aria-valuenow="${resolvedPct}" aria-valuemin="0" aria-valuemax="100">
         <div class="progress-fill progress-fill--confirmed" style="width:${resolvedPct}%"></div>
@@ -682,12 +878,12 @@ function renderQuestions(d) {
                 .map((pr) => `<option value="${pr}" ${q.priority === pr ? 'selected' : ''}>${pr}</option>`)
                 .join('')}
             </select>
-            <button type="button" class="icon-btn" data-q-copy="${idx}" aria-label="Copy question ${idx + 1}" title="Copy">📋</button>
-            <button type="button" class="icon-btn icon-btn--danger" data-q-del="${idx}" aria-label="Delete question ${idx + 1}" title="Delete">🗑</button>
+            <button type="button" class="icon-btn" data-q-copy="${idx}" aria-label="Copy question ${idx + 1}" title="Copy">${ICON_COPY}</button>
+            <button type="button" class="icon-btn icon-btn--danger" data-q-del="${idx}" aria-label="Delete question ${idx + 1}" title="Delete">${ICON_TRASH}</button>
           </div>
           ${
             q.resolvedEvidence
-              ? `<div class="q-resolved-proof mono">✓ Confirmed by client reply: “${escapeHtml(q.resolvedEvidence)}”</div>`
+              ? `<div class="q-resolved-proof mono">\u2713 Confirmed by client reply: \u201C${escapeHtml(q.resolvedEvidence)}\u201D</div>`
               : ''
           }
         `
@@ -763,9 +959,9 @@ function buildBriefExportText() {
   const risk = d.scopeRisk;
 
   return [
-    `PROJECT BRIEF — ${a.title || 'Untitled'}`,
+    `PROJECT BRIEF \u2014 ${a.title || 'Untitled'}`,
     `Category: ${a.cat || 'Other'} | Version: v${a.version || 1} | Completeness: ${comp.pct}%`,
-    risk ? `Scope Risk: ${risk.level} (${risk.score}/100) — ${risk.summary || ''}` : '',
+    risk ? `Scope Risk: ${risk.level} (${risk.score}/100) \u2014 ${risk.summary || ''}` : '',
     '',
     'ORIGINAL CLIENT REQUEST',
     a.msg || '',
@@ -863,12 +1059,30 @@ function wireGlobalEvents() {
 
   $('brand-home-btn').addEventListener('click', () => setView('dashboard'));
   $('hero-analyze-btn').addEventListener('click', () => setView('analyzer'));
+
+  const heroPresetBtn = $('hero-preset-btn');
+  if (heroPresetBtn) {
+    heroPresetBtn.addEventListener('click', () => {
+      if (loadPresetById && DEMO_PRESETS.length) {
+        loadPresetById(DEMO_PRESETS[0].id, { openAnalyzer: true });
+      } else {
+        setView('analyzer');
+      }
+    });
+  }
+
   $('menu-toggle-btn').addEventListener('click', () => {
     const open = !$('sidebar-nav').classList.contains('is-open');
     setSidebarOpen(open);
   });
   $('sidebar-close-btn').addEventListener('click', () => setSidebarOpen(false));
   $('sidebar-backdrop').addEventListener('click', () => setSidebarOpen(false));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('sidebar-nav').classList.contains('is-open')) {
+      setSidebarOpen(false);
+    }
+  });
 
   $('overview-goto-reconcile').addEventListener('click', () => setView('reconcile'));
   $('overview-goto-detail').addEventListener('click', () => setView('detail'));
@@ -925,11 +1139,12 @@ function wireGlobalEvents() {
 }
 
 async function boot() {
-  wireGlobalEvents();
   initAnalyzer();
-  checkHealth();
-  await loadHistory();
+  initHeroPreview();
+  wireGlobalEvents();
   setView('dashboard');
+  checkHealth();
+  await loadHistory({ showSkeleton: true });
 }
 
 boot();

@@ -7,9 +7,7 @@
   <title>BriefReady — Clarify Early. Never Assume.</title>
   <meta name="description" content="BriefReady turns vague or conflicting client requests into quote-verified project briefs with scope risk scoring, multi-turn reply reconciliation, and read-only client sign-off links." />
   <meta name="color-scheme" content="light" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/fonts.css" />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/app.css" />
   <script src="/js/vendor/jspdf.umd.min.js" defer></script>
@@ -27,7 +25,7 @@
           <span>BriefReady</span>
         </button>
         <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation menu">
-          <span aria-hidden="true">✕</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
@@ -81,7 +79,7 @@
             aria-controls="sidebar-nav"
             aria-expanded="false"
           >
-            <span aria-hidden="true">☰</span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
           </button>
           <div>
             <div class="topbar-title">BriefReady Workspace</div>
@@ -115,11 +113,29 @@
         <!-- VIEW 1: DASHBOARD -->
         <section data-view-section="dashboard" aria-label="Dashboard">
           <div class="hero-banner">
-            <div>
-              <h1>Turn messy requests into verified project briefs.</h1>
-              <p>Detect hidden scope contradictions, calculate explainable scope risk, reconcile multi-turn client replies, and share clean read-only sign-off links.</p>
+            <div class="hero-grid">
+              <div>
+                <div class="hero-eyebrow">
+                  <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+                  <span>Quote-Verified Scope Intelligence</span>
+                </div>
+                <h1>Turn messy requests into verified project briefs.</h1>
+                <p>Detect hidden scope contradictions, score scope risk deterministically, reconcile multi-turn client replies, and share clean read-only sign-off links.</p>
+                <div class="hero-actions">
+                  <button type="button" class="btn btn-primary" id="hero-analyze-btn">Analyze New Request ↗</button>
+                  <button type="button" class="btn btn-secondary" id="hero-preset-btn">Try High-Risk Demo</button>
+                </div>
+              </div>
+
+              <div class="hero-preview" id="hero-preview" aria-label="BriefReady workflow preview">
+                <div class="hero-preview-tabs" role="tablist" aria-label="Workflow stages">
+                  <button type="button" class="hero-stage-tab is-active" role="tab" aria-selected="true" data-hero-stage="0">1. Raw Chat</button>
+                  <button type="button" class="hero-stage-tab" role="tab" aria-selected="false" data-hero-stage="1">2. Risk & Conflicts</button>
+                  <button type="button" class="hero-stage-tab" role="tab" aria-selected="false" data-hero-stage="2">3. v2 Diff & Share</button>
+                </div>
+                <div id="hero-preview-body" class="hero-preview-body" aria-live="polite"></div>
+              </div>
             </div>
-            <button type="button" class="btn btn-primary" id="hero-analyze-btn">Analyze New Request ↗</button>
           </div>
 
           <div class="stats-grid" aria-label="Workspace metrics">
@@ -142,7 +158,7 @@
           </div>
 
           <div class="card">
-            <div class="section-header-row" style="margin-bottom:10px">
+            <div class="section-header-row" style="margin-bottom:12px">
               <h2 class="card-heading">Recent Analyses</h2>
             </div>
             <div id="recent-list"></div>
