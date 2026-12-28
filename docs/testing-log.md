@@ -28,7 +28,7 @@ Measured on `https://brief-ready-1-c0ur.onrender.com/` (Desktop):
 
 | Category | Score | Key Verified Controls |
 | :--- | :---: | :--- |
-| **Performance** | **100 / 100** | Zero framework overhead, modular vanilla ES6, self-hosted `jsPDF` |
+| **Performance** | **100 / 100** | Zero framework overhead, modular vanilla ES6, self-hosted fonts & `jsPDF` |
 | **Accessibility** | **100 / 100** | Skip-to-content, semantic landmarks, linked labels, modal focus traps, `aria-live`, Color+Icon+Text badges, `>= 4.5:1` AA contrast |
 | **Best Practices** | **100 / 100** | Zero console errors, zero third-party tracking warnings, XSS-safe DOM rendering |
 | **SEO** | **100 / 100** | Valid `<html lang="en">`, meta description, viewport, logical heading hierarchy |
